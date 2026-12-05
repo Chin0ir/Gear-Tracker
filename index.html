@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veille optiques</title>
+<meta name="theme-color" content="#17191c"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Veille">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de travail sobre, chiffres d'abord, comme un tableau de loueur de matériel.
+   IDEA: la bague de mise au point gravée d'un objectif : une échelle où chaque annonce est un repère.
+   PICTURE: une règle €/optique par annonce : points des autres annonces, repère rouge, prix de référence.
+   COLOUR and TYPE: blanc, graphite anodisé, rouge de repère de gravure, bleu « optique seule ». Archivo, chiffres condensés.
+   LAYOUT: bandeau graphite pleine largeur avec la navigation, une colonne de cartes, tableaux alignés à droite. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#121315,#ecebe7);--mut:light-dark(#5b5f66,#9ea2aa);--line:light-dark(#e2e2df,#2a2c31);--soft:light-dark(#f1f1ef,#1d1e22);--head:#17191c;--acc:#e4002b;--sup:light-dark(#1f63d1,#6ea2ff);--dot:light-dark(#9a9ea5,#6c7079)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px) 60px}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#f2f1ed;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:flex-end;justify-content:space-between}
+.brand b{font:800 26px/1.05 Archivo;font-stretch:80%;display:block}
+.brand small{color:#a9adb4;font-size:14px}
+nav{display:flex;gap:2px;width:100%;margin-top:12px;overflow-x:auto}
+nav a{color:#c9ccd1;text-decoration:none;padding:12px 14px;min-height:44px;border-radius:6px 6px 0 0;font-weight:600;white-space:nowrap}
+nav a.on{background:var(--bg);color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+h1{font:800 clamp(28px,4vw,44px)/1.05 Archivo;font-stretch:85%;margin:0 0 6px;text-wrap:balance}
+h2{font:700 21px/1.2 Archivo;margin:28px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0}
+.kpis div{background:var(--bg);padding:12px 16px}
+.kpis b{display:block;font:700 32px/1.1 Archivo;font-stretch:75%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis span{color:var(--mut);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{border-top:3px solid var(--ink);padding:16px 0 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px}
+.card h3{margin:0;font:700 19px/1.25 Archivo}
+.t{color:var(--mut);font-size:15px}
+.big{font:700 clamp(30px,4vw,40px)/1 Archivo;font-stretch:72%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big small{display:block;font:500 13px Archivo;color:var(--mut);margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:4px;background:var(--soft);white-space:nowrap}
+.tag.r{background:var(--acc);color:#fff}.tag.k{background:var(--ink);color:var(--bg)}.tag.o{background:none;border:1px solid var(--mut)}
+.scale{grid-column:1/-1;position:relative;height:74px;margin:8px 0 2px}
+.scale .rule{position:absolute;left:0;right:0;top:34px;height:2px;background:var(--ink)}
+.scale .tk{position:absolute;top:28px;width:1px;height:14px;background:var(--ink)}
+.scale .d{position:absolute;top:29px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--dot);border:2px solid var(--bg)}
+.scale .d.me{width:18px;height:18px;margin-left:-9px;top:26px;background:var(--acc);z-index:1}
+.scale .m{position:absolute;top:14px;height:42px;border-left:2px dashed var(--ink)}
+.scale .s{position:absolute;top:14px;height:42px;border-left:2px solid var(--sup)}
+.scale .lb{position:absolute;font-size:13px;white-space:nowrap;transform:translateX(-50%);color:var(--mut)}
+.scale .lb.top{top:-6px}.scale .lb.bot{top:56px}.scale .lb.sup{color:var(--sup)}
+.scale .end{position:absolute;top:46px;font-size:12px;color:var(--mut)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:10px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.p{background:var(--ink);color:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--soft)}
+tr.off td{color:var(--mut)}
+.err{color:var(--acc);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.panel{border:1px solid var(--line);border-radius:8px;padding:18px}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+label.f+input,label.f+select{width:100%}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+.res{padding-left:18px;max-height:300px;overflow:auto}.res li{padding:3px 0;font-size:14px}.res .x{color:var(--mut);text-decoration:line-through}
+code.csv{display:block;padding:10px 12px;background:var(--soft);border-radius:6px;font-size:14px;overflow-wrap:anywhere;margin:8px 0}
+.fig{position:relative;height:260px;margin:8px 0}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;max-width:92vw;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.big.fiche{font-size:clamp(40px,6vw,60px)}
+details summary{cursor:pointer;font-weight:700;font-size:19px;padding:12px 0;min-height:44px}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.card{grid-template-columns:1fr}.big{text-align:left}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header><div class="wrap"><div class="brand"><b>Veille optiques</b><small id="run">Chargement du dernier relevé…</small></div>
+<nav id="nav"><a href="#bons-plans">Bons plans</a><a href="#produits">Produits suivis</a><a href="#sites">Sites</a><a href="#reglages">Réglages</a></nav></div></header>
+<main class="band"><div class="wrap"><div id="v"><p class="t">Chargement des annonces…</p></div></div></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+let D=null,TITRES=null,filtre="Tous",jour=false,limite=40,fig=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=v=>v==null||isNaN(v)?"–":Math.round(v).toLocaleString("fr-FR").replace(/ /g," ")+" €";
+const pct=v=>Math.round(v*100)+" %";
+const nbf=v=>(v??0).toLocaleString("fr-FR").replace(/ /g," ");
+const dt=s=>s?new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"–";
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const gh=p=>`https://github.com/${D.depot}/${p}`;
+const VCL={"BON PLAN":"r","bon prix":"k","à vérifier":"o"};
+const badge=v=>`<span class="tag ${VCL[v]||""}">${esc(v)}</span>`;
+const prod=id=>D.produits.find(p=>slug(p.nom)===id);
+function echelle(p,me){
+  const A=p.annonces||[];if(!A.length)return"";
+  const vals=A.map(a=>a.eur_par_optique),ref=p.reference,seul=p.type==="Set"?p.mediane_seules:null;
+  let lo=Math.min(...vals,...[ref,seul].filter(Boolean)),hi=Math.max(...vals,...[ref,seul].filter(Boolean));
+  const cap=ref?ref*2.2:hi,coupe=hi>cap;if(coupe)hi=cap;
+  const pad=(hi-lo)*.06||lo*.1,n=v=>(Math.min(v,hi)-lo+pad)/(hi-lo+2*pad)*100,x=v=>n(v).toFixed(2)+"%";
+  const lx=v=>`left:${x(v)};transform:translateX(${n(v)>80?"-100%":n(v)<20?"0":"-50%"})`;
+  let h=`<div class="rule"></div><div class="tk" style="left:0"></div><div class="tk" style="right:0"></div>`;
+  if(ref)h+=`<div class="m" style="left:${x(ref)}"></div><span class="lb top" style="${lx(ref)}">référence ${fmt(ref)}</span>`;
+  if(seul)h+=`<div class="s" style="left:${x(seul)}"></div><span class="lb bot sup" style="${lx(seul)}">optique seule ${fmt(seul)}</span>`;
+  if(coupe)h+=`<span class="end" style="right:0">plus cher →</span>`;
+  h+=A.map(a=>`<span class="d${a===me?" me":""}" style="left:${x(a.eur_par_optique)}" title="${esc(a.site)} : ${fmt(a.eur_par_optique)}"></span>`).join("");
+  return`<div class="scale" role="img" aria-label="Prix par optique de chaque annonce comparé au prix de référence">${h}</div>`;
+}
+function carte(p,a){
+  const set=p.type==="Set",dev=a.devise==="EUR"||!a.devise?"":` (${esc(a.devise)} ${nbf(Math.round(a.prix))})`;
+  const tags=[a.nouveau?`<span class="tag r">Nouvelle annonce</span>`:"",badge(a.verdict),...(a.raisons||[]).map(t=>`<span class="tag">${esc(t)}</span>`)].join("");
+  return`<article class="card"><div><h3>${esc(p.nom)}</h3><div class="t">${esc(a.titre)} · ${esc(a.site)}<br>${fmt(a.prix_eur)}${dev}${set?` pour ${a.nb_optiques}${a.nb_sur?"":" ?"} optique${a.nb_optiques>1?"s":""}`:""} · vue depuis le ${dt(a.premiere_vue)}</div></div>
+  <div class="big">${fmt(a.eur_par_optique)}<small>${set?"par optique":"prix"}</small></div><div class="tags">${tags}</div>${echelle(p,a)}
+  <div class="acts"><a class="btn p" href="${esc(a.url)}" target="_blank" rel="noopener">Voir l'annonce</a><a class="btn" href="#fiche-${slug(p.nom)}">Comparer les ${p.annonces.length} annonces</a></div></article>`;
+}
+const TYPES={Tous:null,Sets:"Set",Zooms:"Zoom",Optiques:"Optique","Caméras":"Caméra"};
+const V={
+"bons-plans"(){
+  const R=D.reglages,act=D.produits.filter(p=>p.actif&&p.annonces);
+  const tout=act.flatMap(p=>p.annonces.map(a=>[p,a]));
+  const bons=tout.filter(([,a])=>a.verdict==="BON PLAN"||(a.baisse||0)>=R.seuil_baisse&&a.verdict!=="à vérifier");
+  const vis=bons.filter(([p,a])=>(!TYPES[filtre]||p.type===TYPES[filtre])&&(!jour||a.alerte)).sort((x,y)=>(y[1].decote||0)-(x[1].decote||0));
+  const aver=tout.filter(([,a])=>a.verdict==="à vérifier");
+  return`<h1>${bons.length} bon${bons.length>1?"s":""} plan${bons.length>1?"s":""} en ligne</h1>
+  <p class="t">Annonces au moins ${pct(R.seuil_bon_plan)} sous le prix de référence par optique (médiane des ${R.ref_jours} derniers jours), ou en baisse d'au moins ${pct(R.seuil_baisse)}.</p>
+  <div class="kpis"><div><b>${bons.length}</b><span>bons plans</span></div><div><b>${tout.filter(([,a])=>a.nouveau).length}</b><span>nouvelles annonces suivies</span></div><div><b>${tout.filter(([,a])=>a.baisse>0).length}</b><span>baisses de prix</span></div><div><b>${nbf(D.sites.reduce((s,x)=>s+(x.nb||0),0))}</b><span>annonces relevées sur ${D.sites.filter(s=>!s.coupe&&!s.erreur).length} sites</span></div></div>
+  <div class="chips">${Object.keys(TYPES).map(k=>`<button class="chip${k===filtre?" on":""}" data-f="${k}">${k}</button>`).join("")}<button class="chip${jour?" on":""}" data-j="1">Alertes du jour seulement</button></div>
+  ${vis.slice(0,limite).map(([p,a])=>carte(p,a)).join("")||`<p>Aucun bon plan dans cette sélection.</p>`}
+  ${vis.length>limite?`<p><button class="btn" id="plus">Afficher ${Math.min(40,vis.length-limite)} de plus (${vis.length-limite} restants)</button></p>`:""}
+  ${aver.length?`<details><summary>${aver.length} annonce${aver.length>1?"s":""} trop belle${aver.length>1?"s":""} pour être vraie${aver.length>1?"s":""}, à vérifier</summary><p class="t">Plus de ${pct(R.seuil_suspect)} sous la référence : souvent une erreur de lecture du prix ou du nombre d'optiques, ou un autre modèle.</p>${aver.map(([p,a])=>carte(p,a)).join("")}</details>`:""}
+  <p class="hint">Sur chaque règle : le trait pointillé est le prix de référence par optique, le trait bleu le prix médian d'une optique vendue seule, le repère rouge l'annonce, les points gris les autres annonces en ligne.</p>`;
+},
+produits(){
+  const n=D.produits.filter(p=>p.actif).length;
+  return`<div class="bar"><h1>Produits suivis</h1><div class="acts"><button class="btn p" id="add">Ajouter un produit</button><a class="btn" href="${gh("edit/main/produits.csv")}" target="_blank" rel="noopener">Modifier la liste sur GitHub</a></div></div>
+  <div class="bar"><input id="q" placeholder="Chercher une marque, un modèle" aria-label="Chercher" style="flex:1;max-width:420px"><span class="hint">${n} suivis, ${D.produits.length-n} en pause. Pour mettre un produit en pause, passez sa colonne « actif » à non dans la liste.</span></div>
+  <div id="form"></div>
+  <div class="scroll"><table class="stack" id="tp"><thead><tr><th>Produit</th><th>Type</th><th class="n">Annonces</th><th class="n">Meilleur €/opt.</th><th class="n">Référence</th><th>Verdict</th><th class="n">Optique seule</th></tr></thead><tbody></tbody></table></div>`;
+},
+sites(){
+  const ko=D.sites.filter(s=>s.erreur);
+  return`<h1>${ko.length?ko.length+" site"+(ko.length>1?"s":"")+" en erreur au dernier relevé":"Tous les sites relevés"}</h1><p class="t">Relevé du ${dt(D.date)}. Un site en panne n'arrête pas les autres.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Site</th><th class="n">Annonces</th><th>État</th></tr></thead><tbody>
+  ${D.sites.map(s=>`<tr class="${s.coupe?"off":""}"><td><b>${esc(s.nom)}</b></td><td class="n">${s.nb==null?"–":nbf(s.nb)}</td><td>${s.coupe?"coupé dans les réglages":s.erreur?`<span class="err">${esc(s.erreur)}</span>`:"ok"}</td></tr>`).join("")}
+  </tbody></table></div><p class="acts" style="margin-top:16px"><a class="btn" href="${gh("edit/main/config.py")}" target="_blank" rel="noopener">Couper ou réactiver un site</a></p>`;
+},
+reglages(){
+  const R=D.reglages;
+  return`<h1>Réglages</h1><div class="grid2"><section class="panel"><h2 style="margin-top:0">Verdicts</h2><table><tbody>
+  <tr><td>${badge("BON PLAN")}</td><td class="n">au moins ${pct(R.seuil_bon_plan)} sous la référence</td></tr>
+  <tr><td>${badge("bon prix")}</td><td class="n">au moins ${pct(R.seuil_bonne_affaire)} sous la référence</td></tr>
+  <tr><td>${badge("à vérifier")}</td><td class="n">plus de ${pct(R.seuil_suspect)} sous la référence</td></tr>
+  <tr><td>Optique seule</td><td class="n">alerte à ${pct(R.seuil_vs_seules)} sous</td></tr>
+  <tr><td>Baisse de prix</td><td class="n">alerte à ${pct(R.seuil_baisse)}</td></tr>
+  <tr><td>Référence</td><td class="n">médiane sur ${R.ref_jours} jours</td></tr></tbody></table></section>
+  <section class="panel"><h2 style="margin-top:0">Taux de change</h2><table><tbody>${Object.entries(R.taux).filter(([k])=>k!=="EUR").map(([k,v])=>`<tr><td>1 ${esc(k)}</td><td class="n">${String(v).replace(".",",")} €</td></tr>`).join("")}</tbody></table>
+  <p class="hint">Prix hors transport et TVA.</p></section></div>
+  <div class="acts" style="margin-top:20px"><a class="btn p" href="${gh("edit/main/config.py")}" target="_blank" rel="noopener">Modifier les réglages sur GitHub</a><a class="btn" href="${gh("actions/workflows/veille.yml")}" target="_blank" rel="noopener">Lancer un relevé maintenant</a><a class="btn" href="${gh("issues")}" target="_blank" rel="noopener">Historique des alertes</a></div>
+  <p class="hint">« Lancer un relevé » : bouton Run workflow sur GitHub. Le site se met à jour à la fin du relevé, en quelques minutes.</p>`;
+}};
+function fiche(id){
+  const p=prod(id);if(!p)return`<h1>Produit introuvable</h1><p><a href="#produits">← Produits suivis</a></p>`;
+  const A=p.annonces||[],set=p.type==="Set",b=A[0];
+  return`<p><a href="#produits">← Produits suivis</a></p><div class="card" style="border:0;padding-top:0"><div><h1>${esc(p.nom)}</h1><div class="t">${esc(p.categorie)} · ${esc(p.type)}${set?", "+p.min_optiques+" optiques minimum":""}${p.actif?"":" · en pause"} · mots-clés « ${esc(p.mots_cles)} »${p.exclure?" · exclut « "+esc(p.exclure)+" »":""}</div></div>
+  <div class="big fiche">${fmt(b&&b.eur_par_optique)}<small>meilleur ${set?"prix par optique":"prix"}${b?" · "+esc(b.site):""}</small></div>${echelle(p,b)}</div>
+  <div class="kpis"><div><b>${A.length}</b><span>annonces en ligne</span></div><div><b>${fmt(p.reference)}</b><span>référence${set?" par optique":""} (${p.nb_ref||0} annonces, ${D.reglages.ref_jours} j)</span></div><div><b>${fmt(p.moyenne)}</b><span>moyenne en ligne</span></div>${set?`<div><b>${fmt(p.mediane_seules)}</b><span>optique seule (médiane de ${p.nb_seules||0})</span></div>`:""}</div>
+  <h2>Évolution du prix ${set?"par optique":""}</h2>${(p.historique||[]).length>1?`<div class="fig"><svg id="hist" data-id="${id}"></svg></div><p class="hint">Trait plein : référence. Pointillé : meilleur prix du jour.</p>`:`<p class="t">La courbe apparaîtra après quelques relevés (un seul jour enregistré pour l'instant).</p>`}
+  <h2>Annonces, de la moins chère ${set?"par optique ":""}à la plus chère</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Annonce</th><th>Site</th><th class="n">Prix</th>${set?`<th class="n">Optiques</th><th class="n">€/optique</th>`:""}<th class="n">Écart réf.</th><th>Verdict</th></tr></thead><tbody>
+  ${A.map(a=>`<tr><td><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a>${a.avant&&a.baisse?`<br><span class="hint">avant ${fmt(a.avant)}</span>`:""}${a.nouveau?` <span class="tag r">nouveau</span>`:""}</td><td>${esc(a.site)}</td><td class="n">${fmt(a.prix_eur)}</td>${set?`<td class="n">${a.nb_optiques}${a.nb_sur?"":" ?"}</td><td class="n"><b>${fmt(a.eur_par_optique)}</b></td>`:""}<td class="n">${a.decote==null?"–":Math.abs(a.decote)<.005?"0 %":(a.decote>0?"−":"+")+pct(Math.abs(a.decote))}</td><td>${badge(a.verdict)}</td></tr>`).join("")||`<tr><td colspan="7">Aucune annonce en ligne aujourd'hui.</td></tr>`}
+  </tbody></table></div>
+  <p class="hint">« ? » : nombre d'optiques déduit de la description, à vérifier. Écart réf. : différence avec la médiane des autres annonces des ${D.reglages.ref_jours} derniers jours.</p>`;
+}
+function courbe(){
+  const s=$("hist");if(!s)return;const p=prod(s.dataset.id),H=p.historique,W=s.clientWidth,Ht=s.clientHeight,L=W<520?44:64,B=26;
+  const ys=H.flatMap(h=>[h[1],h[3]]).filter(v=>v!=null),lo=Math.min(...ys)*.95,hi=Math.max(...ys)*1.05;
+  const t0=new Date(H[0][0]).getTime(),t1=new Date(H[H.length-1][0]).getTime()||t0+1;
+  const X=d=>L+(new Date(d).getTime()-t0)/((t1-t0)||1)*(W-L-12),Y=v=>8+(hi-v)/(hi-lo)*(Ht-B-8);
+  const ln=(i,st)=>`<polyline fill="none" stroke="currentColor" stroke-width="2" ${st} points="${H.filter(h=>h[i]!=null).map(h=>X(h[0]).toFixed(1)+","+Y(h[i]).toFixed(1)).join(" ")}"/>`;
+  const tk=[lo,(lo+hi)/2,hi].map(v=>`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${Math.round(v/100)/10}k</text><line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`).join("");
+  s.innerHTML=tk+`<text x="${L}" y="${Ht-6}" font-size="12" fill="var(--mut)">${dt(H[0][0])}</text><text x="${W}" y="${Ht-6}" text-anchor="end" font-size="12" fill="var(--mut)">${dt(H[H.length-1][0])}</text>`+`<g style="color:var(--ink)">${ln(1,"")}</g><g style="color:var(--acc)">${ln(3,'stroke-dasharray="5 4"')}</g>`;
+}
+function lignes(){
+  const tb=document.querySelector("#tp tbody");if(!tb)return;const q=($("q").value||"").toUpperCase();
+  tb.innerHTML=D.produits.filter(p=>p.nom.toUpperCase().includes(q)).sort((a,b)=>b.actif-a.actif).map(p=>{const b=(p.annonces||[])[0];return`<tr class="cl${p.actif?"":" off"}" data-id="${slug(p.nom)}"><td><b>${esc(p.nom)}</b><br><span class="hint">${esc(p.categorie)}${p.actif?"":" · en pause"}</span></td><td>${esc(p.type)}</td><td class="n">${p.actif?(p.annonces||[]).length:"–"}</td><td class="n">${fmt(b&&b.eur_par_optique)}</td><td class="n">${fmt(p.reference)}</td><td>${b?badge(b.verdict):""}</td><td class="n">${p.type==="Set"?fmt(p.mediane_seules):""}</td></tr>`}).join("");
+}
+const vari=t=>(t||"").toUpperCase().split("|").map(g=>g.trim().split(/\s+/)).filter(g=>g[0]);
+const mot=(T,m)=>new RegExp("(^|[^A-Z0-9])"+m.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")).test(T);
+function teste(k,x,t){const T=t.toUpperCase();if(!vari(k).some(g=>g.every(m=>mot(T,m))))return 0;const e=vari(x).find(g=>g.every(m=>mot(T,m)));return e?e.join(" "):1}
+function formulaire(){
+  $("form").innerHTML=`<form class="panel" id="f" style="margin:12px 0 20px"><h2 style="margin-top:0">Nouveau produit</h2><div class="grid2"><div>
+  <label class="f" for="fm">Marque</label><input id="fm" required placeholder="COOKE"><label class="f" for="fo">Modèle</label><input id="fo" required placeholder="PANCHRO/I CLASSIC FF">
+  <label class="f" for="fc">Catégorie</label><select id="fc">${[...new Set(D.produits.map(p=>p.categorie))].map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+  <label class="f" for="ft">Type</label><select id="ft"><option>Set</option><option>Zoom</option><option>Optique</option><option>Caméra</option></select>
+  <label class="f" for="fn">Nombre minimum d'optiques dans un set</label><input id="fn" type="number" min="1" max="20" value="6"></div><div>
+  <label class="f" for="fk">Mots-clés (tous dans le titre ; | sépare des variantes)</label><input id="fk" placeholder="PANCHRO CLASSIC FF | PANCHRO/I CLASSIC FF">
+  <label class="f" for="fx">Exclure si le titre contient</label><input id="fx" placeholder="MINI | ZOOM">
+  <p class="hint">Test sur les ${TITRES?nbf(TITRES.length):"…"} annonces en ligne au dernier relevé :</p><ul class="res" id="fr"></ul></div></div>
+  <p class="hint">Ligne à coller à la fin de produits.csv :</p><code class="csv" id="fl"></code>
+  <div class="acts"><button class="btn p">Copier la ligne et ouvrir la liste sur GitHub</button><button type="button" class="btn" id="fa">Annuler</button></div></form>`;
+  test();
+}
+function ligneCsv(){const g=id=>$(id).value.trim().toUpperCase().replace(/;/g,",");return["oui",$("fc").value,g("fm"),g("fo"),g("fk")||g("fo"),g("fx"),$("ft").value,$("ft").value==="Set"?(+$("fn").value||6):1,""].join(";")}
+function test(){
+  const k=$("fk").value||$("fo").value,x=$("fx").value,ul=$("fr");$("fl").textContent=ligneCsv();
+  if(!TITRES){ul.innerHTML=`<li class="hint">Chargement des titres…</li>`;return}
+  if(!k.trim()){ul.innerHTML=`<li class="hint">Tapez un mot-clé, par exemple PANCHRO CLASSIC.</li>`;return}
+  const r=TITRES.map(([t,s])=>[t,s,teste(k,x,t)]).filter(z=>z[2]);
+  ul.innerHTML=r.length?`<li><b>${r.filter(z=>z[2]===1).length} annonce(s) retenue(s)</b></li>`+r.slice(0,150).map(([t,s,v])=>v===1?`<li>${esc(t)} <span class="hint">${esc(s)}</span></li>`:`<li class="x">${esc(t)} (exclu par ${esc(v)})</li>`).join(""):`<li class="hint">Aucune annonce ne correspond pour l'instant.</li>`;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),4000)}
+function route(){
+  if(!D)return;const h=location.hash.slice(1)||"bons-plans";
+  $("v").innerHTML=h.startsWith("fiche-")?fiche(h.slice(6)):(V[h]||V["bons-plans"])();
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h||(h.startsWith("fiche-")&&a.getAttribute("href")==="#produits")||(!V[h]&&!h.startsWith("fiche-")&&a.getAttribute("href")==="#bons-plans")));
+  if(h==="produits")lignes();
+  fig?.disconnect();const s=$("hist");if(s){fig=new ResizeObserver(courbe);fig.observe(s)}
+}
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.f){filtre=t.dataset.f;limite=40;route();return}
+  if(t.dataset.j){jour=!jour;limite=40;route();return}
+  if(t.id==="plus"){limite+=40;route();return}
+  if(t.id==="add"){formulaire();$("fm").focus();if(!TITRES)fetch("titres.json").then(r=>r.json()).then(j=>{TITRES=j;if($("fr"))test()}).catch(()=>{});return}
+  if(t.id==="fa"){$("form").innerHTML="";return}
+  const tr=t.closest("tr.cl");if(tr&&!t.closest("a"))location.hash="fiche-"+tr.dataset.id;
+});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="q")lignes();if($("f")&&$("f").contains(t)){if(t.id==="ft")$("fn").disabled=t.value!=="Set";test()}});
+document.addEventListener("submit",async e=>{
+  e.preventDefault();const l=ligneCsv();
+  try{await navigator.clipboard.writeText(l);toast("Ligne copiée. Collez-la à la fin de produits.csv, puis « Commit changes ».")}catch{toast("Copiez la ligne affichée, puis collez-la à la fin de produits.csv.")}
+  window.open(gh("edit/main/produits.csv"),"_blank","noopener");
+});
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  D=j;$("run").textContent=`Relevé du ${dt(D.date)}`+(D.sites.some(s=>s.erreur)?` · ${D.sites.filter(s=>s.erreur).length} site(s) en erreur`:"");route();
+}).catch(err=>{$("v").innerHTML=`<h1>Données indisponibles</h1><p class="t">Le fichier data.json n'a pas pu être lu (${esc(err.message)}). Il est créé à chaque relevé.</p>`});
+}
+</script>
+</body></html>
