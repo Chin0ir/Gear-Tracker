@@ -83,12 +83,12 @@ details summary{cursor:pointer;font-weight:700;font-size:19px;padding:12px 0;min
 @media(max-width:600px){.card{grid-template-columns:1fr}.big{text-align:left}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="wrap"><div class="brand"><b>Veille optiques</b><small id="run">Chargement du dernier relevé…</small></div>
-<nav id="nav"><a href="#bons-plans">Bons plans</a><a href="#produits">Produits suivis</a><a href="#sites">Sites</a><a href="#reglages">Réglages</a></nav></div></header>
+<nav id="nav"><a href="#bons-plans">Bons plans</a><a href="#produits">Produits suivis</a><a href="#historique">Historique</a><a href="#sites">Sites</a><a href="#reglages">Réglages</a></nav></div></header>
 <main class="band"><div class="wrap"><div id="v"><p class="t">Chargement des annonces…</p></div></div></main>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
-let D=null,TITRES=null,filtre="Tous",jour=false,limite=40,fig=null;
+let D=null,TITRES=null,filtre="Tous",jour=false,limite=40,fig=null,periode="30",filtreH="Tous";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=v=>v==null||isNaN(v)?"–":Math.round(v).toLocaleString("fr-FR").replace(/ /g," ")+" €";
@@ -122,7 +122,29 @@ function carte(p,a){
   <div class="acts"><a class="btn p" href="${esc(a.url)}" target="_blank" rel="noopener">Voir l'annonce</a><a class="btn" href="#fiche-${slug(p.nom)}">Comparer les ${p.annonces.length} annonces</a></div></article>`;
 }
 const TYPES={Tous:null,Sets:"Set",Zooms:"Zoom",Optiques:"Optique","Caméras":"Caméra"};
+const PER={"7":"7 jours","30":"30 jours","90":"90 jours","180":"6 mois","365":"1 an"};
+const evo=v=>v==null?"–":`<span style="color:${v<-.005?"var(--ok,#1a7f37)":v>.005?"var(--acc)":"inherit"}">${v>0?"+":v<0?"−":""}${Math.abs(Math.round(v*1000)/10).toLocaleString("fr-FR")} %</span>`;
+const extra=(p,d)=>p.type==="Set"?(d.moy_optiques!=null?d.moy_optiques.toLocaleString("fr-FR"):"–"):p.type==="Caméra"?(d.moy_heures!=null?nbf(d.moy_heures)+" h"+(d.nb_heures?` <span class="hint">(${d.nb_heures})</span>`:""):"–"):"";
+function tableauPeriodes(p){
+  const P=p.periodes||{},set=p.type==="Set",cam=p.type==="Caméra";
+  return`<div class="scroll"><table class="stack"><thead><tr><th>Période</th><th class="n">Annonces</th><th class="n">Moyenne${set?" /opt.":""}</th><th class="n">Médiane</th><th class="n">Min</th><th class="n">Max</th><th class="n">Évolution réf.</th>${set?`<th class="n">Optiques par set</th>`:cam?`<th class="n">Heures moyennes</th>`:""}</tr></thead><tbody>
+  ${Object.keys(PER).map(k=>{const d=P[k]||{};return`<tr><td>${PER[k]}</td><td class="n">${d.nb??0}</td><td class="n">${fmt(d.moyenne)}</td><td class="n">${fmt(d.mediane)}</td><td class="n">${fmt(d.min)}</td><td class="n">${fmt(d.max)}</td><td class="n">${evo(d.evolution)}</td>${set||cam?`<td class="n">${extra(p,d)}</td>`:""}</tr>`}).join("")}
+  </tbody></table></div>`;
+}
 const V={
+historique(){
+  const act=D.produits.filter(p=>p.actif&&p.periodes&&(!TYPES[filtreH]||p.type===TYPES[filtreH]));
+  const premier=D.produits.flatMap(p=>(p.historique||[]).map(h=>h[0])).sort()[0];
+  const col=TYPES[filtreH]==="Set"?"Optiques par set (moy.)":TYPES[filtreH]==="Caméra"?"Heures (moy.)":"Optiques / heures (moy.)";
+  return`<h1>Historique des prix</h1>
+  <p class="t">Pour chaque produit suivi : prix ${"par optique pour les sets"} des annonces vues sur la période, et évolution du prix de référence entre le début de la période et aujourd'hui. Pour les sets, le nombre moyen d'optiques par set ; pour les caméras, les heures moyennes quand l'annonce les indique (entre parenthèses : nombre d'annonces qui les donnent).${premier?` Données depuis le ${dt(premier)} : les périodes longues se rempliront au fil des relevés.`:""}</p>
+  <div class="chips">${Object.entries(PER).map(([k,v])=>`<button class="chip${k===periode?" on":""}" data-per="${k}">${v}</button>`).join("")}</div>
+  <div class="chips">${Object.keys(TYPES).map(k=>`<button class="chip${k===filtreH?" on":""}" data-fh="${k}">${k}</button>`).join("")}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Produit</th><th>Type</th><th class="n">Annonces</th><th class="n">Moyenne</th><th class="n">Médiane</th><th class="n">Min</th><th class="n">Max</th><th class="n">Évolution réf.</th><th class="n">${col}</th></tr></thead><tbody>
+  ${act.map(p=>{const d=p.periodes[periode]||{};return`<tr class="cl" data-id="${slug(p.nom)}"><td><b>${esc(p.nom)}</b></td><td>${esc(p.type)}</td><td class="n">${d.nb??0}</td><td class="n">${fmt(d.moyenne)}</td><td class="n">${fmt(d.mediane)}</td><td class="n">${fmt(d.min)}</td><td class="n">${fmt(d.max)}</td><td class="n">${evo(d.evolution)}</td><td class="n">${extra(p,d)}</td></tr>`}).join("")||`<tr><td colspan="9">Aucun produit dans cette sélection.</td></tr>`}
+  </tbody></table></div>
+  <p class="hint">Prix en euros, par optique pour les sets. Évolution réf. : variation du prix de référence (médiane des ${D.reglages.ref_jours} derniers jours) depuis le début de la période. Cliquez sur un produit pour voir sa courbe.</p>`;
+},
 "bons-plans"(){
   const R=D.reglages,act=D.produits.filter(p=>p.actif&&p.annonces);
   const tout=act.flatMap(p=>p.annonces.map(a=>[p,a]));
@@ -173,6 +195,7 @@ function fiche(id){
   <div class="big fiche">${fmt(b&&b.eur_par_optique)}<small>meilleur ${set?"prix par optique":"prix"}${b?" · "+esc(b.site):""}</small></div>${echelle(p,b)}</div>
   <div class="kpis"><div><b>${A.length}</b><span>annonces en ligne</span></div><div><b>${fmt(p.reference)}</b><span>référence${set?" par optique":""} (${p.nb_ref||0} annonces, ${D.reglages.ref_jours} j)</span></div><div><b>${fmt(p.moyenne)}</b><span>moyenne en ligne</span></div>${set?`<div><b>${fmt(p.mediane_seules)}</b><span>optique seule (médiane de ${p.nb_seules||0})</span></div>`:""}</div>
   <h2>Évolution du prix ${set?"par optique":""}</h2>${(p.historique||[]).length>1?`<div class="fig"><svg id="hist" data-id="${id}"></svg></div><p class="hint">Trait plein : référence. Pointillé : meilleur prix du jour.</p>`:`<p class="t">La courbe apparaîtra après quelques relevés (un seul jour enregistré pour l'instant).</p>`}
+  ${p.periodes?`<h2>Historique par période</h2>${tableauPeriodes(p)}`:""}
   <h2>Annonces, de la moins chère ${set?"par optique ":""}à la plus chère</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Annonce</th><th>Site</th><th class="n">Prix</th>${set?`<th class="n">Optiques</th><th class="n">€/optique</th>`:""}<th class="n">Écart réf.</th><th>Verdict</th></tr></thead><tbody>
   ${A.map(a=>`<tr><td><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a>${a.avant&&a.baisse?`<br><span class="hint">avant ${fmt(a.avant)}</span>`:""}${a.agent?`<br><span class="hint">🤖 ${esc(a.agent.remarque)}</span>`:""}${a.nouveau?` <span class="tag r">nouveau</span>`:""}</td><td>${esc(a.site)}</td><td class="n">${fmt(a.prix_eur)}</td>${set?`<td class="n">${a.nb_optiques}${a.nb_sur?"":" ?"}</td><td class="n"><b>${fmt(a.eur_par_optique)}</b></td>`:""}<td class="n">${a.decote==null?"–":Math.abs(a.decote)<.005?"0 %":(a.decote>0?"−":"+")+pct(Math.abs(a.decote))}</td><td>${badge(a.verdict)}</td></tr>`).join("")||`<tr><td colspan="7">Aucune annonce en ligne aujourd'hui.</td></tr>`}
@@ -228,6 +251,8 @@ document.addEventListener("click",e=>{
   const t=e.target;
   if(t.dataset.f){filtre=t.dataset.f;limite=40;route();return}
   if(t.dataset.j){jour=!jour;limite=40;route();return}
+  if(t.dataset.per){periode=t.dataset.per;route();return}
+  if(t.dataset.fh){filtreH=t.dataset.fh;route();return}
   if(t.id==="plus"){limite+=40;route();return}
   if(t.id==="add"){formulaire();$("fm").focus();if(!TITRES)fetch("titres.json").then(r=>r.json()).then(j=>{TITRES=j;if($("fr"))test()}).catch(()=>{});return}
   if(t.id==="fa"){$("form").innerHTML="";return}
