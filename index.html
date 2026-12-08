@@ -165,6 +165,9 @@ produits(){
   return`<div class="bar"><h1>Produits suivis</h1><div class="acts"><button class="btn p" id="add">Ajouter un produit</button><a class="btn" href="${gh("edit/main/produits.csv")}" target="_blank" rel="noopener">Modifier la liste sur GitHub</a></div></div>
   <div class="bar"><input id="q" placeholder="Chercher une marque, un modèle" aria-label="Chercher" style="flex:1;max-width:420px"><span class="hint">${n} suivis, ${D.produits.length-n} en pause. Pour mettre un produit en pause, passez sa colonne « actif » à non dans la liste.</span></div>
   <div id="form"></div>
+  ${(D.propositions||[]).length?`<details class="panel" style="margin:12px 0 20px" open><summary><b>${D.propositions.length} proposition${D.propositions.length>1?"s":""} de nouvelles recherches</b></summary>
+  <p class="hint">Sets proches d'un produit suivi, mais rehoussés par une autre société. « Ajouter » copie la ligne et ouvre la liste sur GitHub : collez-la à la fin, puis « Commit changes ».</p>
+  ${D.propositions.map((r,i)=>{const e=r.annonces[0];return`<div class="bar" style="border-top:1px solid var(--line);padding-top:10px"><div style="flex:1;min-width:240px"><b>${esc(r.nom)}</b> <span class="hint">proche de ${esc(r.proche_de)}</span><br><span class="t">${r.annonces.length} annonce${r.annonces.length>1?"s":""} en ligne, dont <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.titre)}</a> (${esc(e.site)}) à ${fmt(e.prix_eur)}${r.type==="Set"&&e.eur_par_optique?`, ${fmt(e.eur_par_optique)}/optique`:""}</span></div><div class="acts"><button class="btn p" data-prop="${i}">Ajouter cette recherche</button></div></div>`}).join("")}</details>`:""}
   <div class="scroll"><table class="stack" id="tp"><thead><tr><th>Produit</th><th>Type</th><th class="n">Annonces</th><th class="n">Meilleur €/opt.</th><th class="n">Référence</th><th>Verdict</th><th class="n">Optique seule</th></tr></thead><tbody></tbody></table></div>`;
 },
 sites(){
@@ -256,6 +259,7 @@ document.addEventListener("click",e=>{
   if(t.id==="plus"){limite+=40;route();return}
   if(t.id==="add"){formulaire();$("fm").focus();if(!TITRES)fetch("titres.json").then(r=>r.json()).then(j=>{TITRES=j;if($("fr"))test()}).catch(()=>{});return}
   if(t.id==="fa"){$("form").innerHTML="";return}
+  if(t.dataset.prop){const l=D.propositions[+t.dataset.prop].ligne_csv;navigator.clipboard.writeText(l).then(()=>toast("Ligne copiée. Collez-la à la fin de produits.csv, puis « Commit changes »."),()=>toast("Copiez cette ligne : "+l));window.open(gh("edit/main/produits.csv"),"_blank","noopener");return}
   const tr=t.closest("tr.cl");if(tr&&!t.closest("a"))location.hash="fiche-"+tr.dataset.id;
 });
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="q")lignes();if($("f")&&$("f").contains(t)){if(t.id==="ft")$("fn").disabled=t.value!=="Set";test()}});
