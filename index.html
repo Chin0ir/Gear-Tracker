@@ -339,7 +339,7 @@ reglages(){
   <li><span class="or">Bon plan</span><span>Au moins ${pct(R.seuil_bon_plan)} sous la référence, sans aucun doute.</span></li><li><span>Bon prix</span><span>Au moins ${pct(R.seuil_bonne_affaire)} sous la référence.</span></li>
   <li><span>À vérifier</span><span>Prix bas, mais un doute : plus de ${pct(R.seuil_suspect)} sous la référence, nombre ou version non écrits, description d’un autre modèle, moins de ${R.ref_min} annonces comparables, défaut signalé.</span></li><li><span>Caméras</span><span>Masquées à partir de ${nbf(hmax())} h d'utilisation. Le filtre « Heures de la caméra » permet de les revoir.</span></li>
   <li><span>Référence</span><span>Médiane des annonces des ${R.ref_jours} derniers jours.</span></li><li><span>Baisse de prix</span><span>Alerte à partir de ${pct(R.seuil_baisse)}.</span></li><li><span>Optique seule</span><span>Alerte à ${pct(R.seuil_vs_seules)} sous le prix d'une optique vendue seule.</span></li></ul></section>
-  <section class="tuile"><h3>Taux de change</h3><table><tbody>${Object.entries(R.taux).filter(([k])=>k!=="EUR").map(([k,v])=>`<tr><td>1 ${esc(k)}</td><td class="n cle">${String(v).replace(".",",")} €</td></tr>`).join("")}</tbody></table></section></div>
+  <section class="tuile"><h3>Taux de change${R.taux_date?` du ${dt(R.taux_date)}`:""}</h3><table><tbody>${Object.entries(R.taux).filter(([k])=>k!=="EUR").map(([k,v])=>`<tr><td>1 ${esc(k)}</td><td class="n cle">${String(v).replace(".",",")} €</td></tr>`).join("")}</tbody></table></section></div>
   <p class="petit" style="margin-top:20px">Les changements se font sur GitHub et s'appliquent au relevé suivant. « Lancer un relevé » : appuyez sur Run workflow, le site se met à jour en quelques minutes.</p>`);
 }};
 function tableauPeriodes(p){
