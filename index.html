@@ -244,7 +244,7 @@ const FILTRES={
   date:[v=>{const d=ilYA(+v);return([,a])=>(a.premiere_vue||"")>=d},v=>v==="0"?"Ajoutées au dernier relevé":`Ajoutées depuis ${v} jours`],
   rem:[v=>([,a])=>a.decote!=null&&Math.round(a.decote*100)>=+v,v=>`Remise de ${v}\u00a0% ou plus`],
   opt:[v=>([p,a])=>p.type==="Set"&&a.nb_optiques>=+v,v=>`${v} optiques ou plus`],
-  heures:[v=>([p,a])=>p.type==="Caméra"&&a.heures>0&&a.heures<=+v,v=>`Caméra, ${nbf(+v)}\u00a0h au plus`],
+  heures:[v=>([p,a])=>v==="tout"||p.type==="Caméra"&&a.heures>0&&a.heures<=+v,v=>v==="tout"?"Caméras très utilisées affichées":`Caméra, ${nbf(+v)}\u00a0h au plus`],
   dev:[v=>([,a])=>a.devise===v,v=>`Vendu en ${v}`],baisse:[()=>([,a])=>a.baisse>0,()=>"Prix en baisse"],
   pmin:[v=>([,a])=>a.prix_eur>=+v,v=>`Prix dès ${fmt(+v)}`],pmax:[v=>([,a])=>a.prix_eur<=+v,v=>`Prix jusqu'à ${fmt(+v)}`],
   omin:[v=>([,a])=>a.eur_par_optique!=null&&a.eur_par_optique>=+v,v=>`Par optique dès ${fmt(+v)}`],omax:[v=>([,a])=>a.eur_par_optique!=null&&a.eur_par_optique<=+v,v=>`Par optique jusqu'à ${fmt(+v)}`]};
@@ -255,7 +255,7 @@ function preparerChoix(){
   Object.assign(CHOIX,{type:["Type",Object.keys(TYPES).map(k=>[k,k])],marque:["Marque",[["","Toutes"],...uniq(([p])=>p.marque)]],site:["Site",[["","Tous"],...uniq(([,a])=>a.site)]],
     date:["Date d'ajout",[["","Toutes"],["0","Dernier relevé"],["7","7 derniers jours"],["14","14 derniers jours"],["30","30 derniers jours"]]],
     rem:["Remise minimum",[["","Toutes"],...[10,20,30,40,50].map(n=>[""+n,n+"\u00a0%"])]],opt:["Taille du set",[["","Toutes"],...[6,7,8,10,12].map(n=>[""+n,n+" optiques ou plus"])]],
-    heures:["Heures de la caméra",[["","Toutes"],...[1000,2000,3000,5000,8000].map(n=>[""+n,nbf(n)+"\u00a0h au plus"])]],dev:["Devise du vendeur",[["","Toutes"],...uniq(([,a])=>a.devise)]],
+    heures:["Heures de la caméra",[["",`Moins de ${nbf(hmax())}\u00a0h`],...[1000,2000,3000].map(n=>[""+n,nbf(n)+"\u00a0h au plus"]),["tout","Toutes"]]],dev:["Devise du vendeur",[["","Toutes"],...uniq(([,a])=>a.devise)]],
     baisse:["Évolution du prix",[["","Toutes"],["1","En baisse"]]]});
   for(const k in CHOIX)if(!CHOIX[k][1].some(([v])=>v===F[k]))F[k]=ZERO[k];
   for(const k of["pmin","pmax","omin","omax"])if(!/^\d*$/.test(F[k]))F[k]="";
@@ -264,13 +264,16 @@ function panneau(){
   const n=(k,t,u)=>`<input id="f-${k}" data-k="${k}" type="number" inputmode="numeric" min="0" step="100" placeholder="${t}" aria-label="${u} ${t==="Min"?"minimum":"maximum"}" value="${esc(F[k])}">`;
   return`<div class="tuile filtres" id="panneau" hidden><div class="champs">${Object.entries(CHOIX).map(([k,[t,o]])=>`<div><label class="f" for="f-${k}">${t}</label>${choix("f-"+k,t,o,F[k]).replace("<select",`<select data-k="${k}"`)}</div>`).join("")}
   <div><span class="f">Prix total, en euros</span><div class="entre">${n("pmin","Min","Prix total")}${n("pmax","Max","Prix total")}</div></div><div><span class="f">Prix par optique, en euros</span><div class="entre">${n("omin","Min","Prix par optique")}${n("omax","Max","Prix par optique")}</div></div></div>
-  <p class="petit">La date d'ajout est le jour où la veille a vu l'annonce pour la première fois. Elle tourne depuis le ${dt(debut())} : les annonces de ce jour-là peuvent être plus anciennes.</p>
+  <p class="petit">La date d'ajout est le jour où la veille a vu l'annonce pour la première fois. Elle tourne depuis le ${dt(debut())} : les annonces de ce jour-là peuvent être plus anciennes. Les caméras de ${nbf(hmax())}\u00a0h ou plus sont masquées, sauf en choisissant « Toutes ». Celles dont les heures ne sont pas indiquées restent affichées.</p>
   <div class="actes"><button class="btn" id="ferme"></button><button class="go sec0" data-raz="1">Tout effacer</button></div></div>`;
 }
 const debut=()=>TOUT.map(([,a])=>a.premiere_vue).filter(Boolean).sort()[0];
 const court=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}).replace(/^1 /,"1er ");
 let TOUT=[],BONS=[],PREMIER="",triP="liste",triF="optique",ouvert=false;
+// les caméras trop usées sont masquées partout, sauf si le filtre des heures demande à les voir
+const hmax=()=>D.reglages.heures_max||5000,uses=p=>p.type==="Caméra"?(p.toutes||[]).filter(a=>a.heures>=hmax()):[];
 function preparer(){
+  for(const p of D.produits)if(p.annonces){p.toutes??=p.annonces;const u=F.heures==="tout"?[]:uses(p);p.annonces=u.length?p.toutes.filter(a=>!u.includes(a)):p.toutes;p.a_part??=p.sans_nombre||[];p.sans_nombre=p.type==="Caméra"&&F.heures!=="tout"?p.a_part.filter(a=>!(a.heures>=hmax())):p.a_part}
   TOUT=D.produits.filter(p=>p.actif&&p.annonces).flatMap(p=>[...p.annonces.map(a=>[p,a]),...(p.sans_nombre||[]).map(a=>[p,{...a,verdict:"muet",doutes:[a.raison||"nombre d'optiques non écrit"]}])]);
   BONS=TOUT.filter(([,a])=>estBon(a)).sort(TRIS.remise[1]);
   PREMIER=debut();if(!TRIS[F.tri])F.tri="remise";preparerChoix();
@@ -334,7 +337,7 @@ reglages(){
   return tete("Réglages.","Les règles qui décident des bons plans.",`<div class="actes">${ext(gh("edit/main/config.py"),"Modifier")}${ext(gh("actions/workflows/veille.yml"),"Lancer un relevé","go")}${ext(gh("issues"),"Historique des alertes","go")}</div>`)
   +corps(`<div class="duo"><section class="tuile"><h3>Verdicts</h3><ul class="regle">
   <li><span class="or">Bon plan</span><span>Au moins ${pct(R.seuil_bon_plan)} sous la référence, sans aucun doute.</span></li><li><span>Bon prix</span><span>Au moins ${pct(R.seuil_bonne_affaire)} sous la référence.</span></li>
-  <li><span>À vérifier</span><span>Prix bas, mais un doute : plus de ${pct(R.seuil_suspect)} sous la référence, nombre ou version non écrits, description d’un autre modèle, moins de ${R.ref_min} annonces comparables, défaut signalé, caméra de plus de ${nbf(R.heures_max)} h.</span></li>
+  <li><span>À vérifier</span><span>Prix bas, mais un doute : plus de ${pct(R.seuil_suspect)} sous la référence, nombre ou version non écrits, description d’un autre modèle, moins de ${R.ref_min} annonces comparables, défaut signalé.</span></li><li><span>Caméras</span><span>Masquées à partir de ${nbf(hmax())} h d'utilisation. Le filtre « Heures de la caméra » permet de les revoir.</span></li>
   <li><span>Référence</span><span>Médiane des annonces des ${R.ref_jours} derniers jours.</span></li><li><span>Baisse de prix</span><span>Alerte à partir de ${pct(R.seuil_baisse)}.</span></li><li><span>Optique seule</span><span>Alerte à ${pct(R.seuil_vs_seules)} sous le prix d'une optique vendue seule.</span></li></ul></section>
   <section class="tuile"><h3>Taux de change</h3><table><tbody>${Object.entries(R.taux).filter(([k])=>k!=="EUR").map(([k,v])=>`<tr><td>1 ${esc(k)}</td><td class="n cle">${String(v).replace(".",",")} €</td></tr>`).join("")}</tbody></table></section></div>
   <p class="petit" style="margin-top:20px">Les changements se font sur GitHub et s'appliquent au relevé suivant. « Lancer un relevé » : appuyez sur Run workflow, le site se met à jour en quelques minutes.</p>`);
@@ -358,6 +361,7 @@ function fiche(id){
   <div class="chiffres"><div><b>${A.length}</b><span class="petit">${A.length>1?"annonces":"annonce"} en ligne</span></div><div><b>${fmt(p.reference)}</b><span class="petit">référence sur ${D.reglages.ref_jours} jours, ${s(p.nb_ref||0,"annonce")}</span></div><div><b>${fmt(p.moyenne)}</b><span class="petit">moyenne en ligne</span></div>${set?`<div><b>${fmt(p.mediane_seules)}</b><span class="petit">optique vendue seule, ${s(p.nb_seules||0,"annonce")}</span></div>`:""}</div></div></div></div>
   ${corps(`${A.length?`<div class="barre esp"><h2>Les annonces.</h2>${A.length>2?choix("trif","Trier par",tris().filter(([k])=>set||!k.startsWith("total")).map(([k,t])=>[k,set?t:t.replace(" par optique","")]),triF):""}</div><div class="boite"><table class="pli" id="tf" data-id="${id}"><thead><tr><th>Annonce</th><th>Verdict</th><th>Site</th>${set?`<th class="n">Optiques</th>`:p.type==="Caméra"?`<th class="n">Heures</th>`:""}${set?`<th class="n">Prix total</th>`:""}<th class="n">${set?"Par optique":"Prix"}</th></tr></thead><tbody>
   ${lignesF(p)}</tbody></table></div><p class="petit" style="margin-top:16px">${set?"« ? » : nombre d'optiques déduit de la description. ":""}Le pourcentage compare l'annonce à la médiane des autres annonces des ${D.reglages.ref_jours} derniers jours.</p>`:""}
+  ${uses(p).length?`<p class="petit" style="margin-top:16px">${F.heures==="tout"?`${s(uses(p).length,"caméra")} de ${nbf(hmax())}\u00a0h ou plus dans cette liste.`:`${s(uses(p).length,"caméra")} de ${nbf(hmax())}\u00a0h ou plus ${uses(p).length>1?"masquées":"masquée"}. Le prix de référence en tient compte.`} <button class="go sec0" id="usees">${F.heures==="tout"?"Masquer":"Afficher"}</button></p>`:""}
   ${rech.length?`<div class="actes" style="margin-top:18px"><b>Chercher aussi sur</b>${rech.map(([n,u])=>ext(lien(u),esc(n),"go")).join("")}</div>`:""}
   ${(p.sans_nombre||[]).length?`<section class="sec"><h2>À part.</h2><p class="petit" style="margin:-8px 0 20px">Il manque une information dans ces annonces. Elles ne comptent pas dans la référence et ne peuvent pas être un bon plan.</p><div class="boite"><table class="pli"><tbody>${p.sans_nombre.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a><br><span class="petit">${esc(maj(a.raison||"nombre d'optiques non écrit"))}</span></td><td>${esc(a.site)}</td><td class="n cle">${fmt(a.prix_eur)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
   <section class="sec"><h2>Évolution du prix.</h2>${H.length>1?`<div style="margin-bottom:16px">${chips(Object.entries(PER),perF,"pf")}</div><div class="tuile"><div class="leg petit"><span><i style="--c:var(--l1)"></i>Référence</span><span><i style="--c:var(--l2)"></i>Meilleur prix du jour</span></div><div class="fig"><svg id="hist" data-id="${id}" role="img" aria-label="Courbe de la référence et du meilleur prix, détaillée dans le tableau des périodes"></svg></div></div>`:`<p class="petit">La courbe apparaîtra après quelques relevés.</p>`}
@@ -447,7 +451,7 @@ function route(){
 }
 const charger=()=>{if(!TITRES)fetch("titres.json").then(r=>r.json()).then(j=>{TITRES=j;if($("fr"))test()}).catch(()=>{if($("fr"))$("fr").innerHTML=`<li>Les titres n'ont pas pu être chargés.</li>`})};
 function copier(l){navigator.clipboard.writeText(l).then(()=>toast("Ligne copiée. Collez-la à la fin de la liste, puis « Commit changes »."),()=>toast("Copie refusée par le navigateur. Ligne à copier : "+l));window.open(gh("edit/main/produits.csv"),"_blank","noopener")}
-const refaire=()=>{limite=24;garder();liste()};
+const refaire=()=>{limite=24;garder();preparer();liste()};
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,a")||e.target,d=b.dataset||{};
   if(b.matches?.('a[href^="#"]')){if(d.retour){e.preventDefault();history.back();return}parLien=true;if(b.getAttribute("href")==="#"+(location.hash.slice(1)||"bons-plans")){parLien=false;scrollTo({top:0,behavior:"smooth"})}return}
@@ -455,7 +459,8 @@ document.addEventListener("click",e=>{
   if(b.id==="bf"||b.id==="ferme"){ouvert=!ouvert;$("panneau").hidden=!ouvert;$("bf").setAttribute("aria-expanded",ouvert);if(b.id==="ferme"){$("bf").focus({preventScroll:true});$("bf").scrollIntoView({block:"nearest"})}return}
   if(d.raz||d.ote){if(d.raz)Object.assign(F,ZERO,{q:""});else F[d.ote]=ZERO[d.ote];document.querySelectorAll("[data-k]").forEach(x=>x.value=F[x.dataset.k]);$("qa").value=F.q;refaire();$("bf").focus({preventScroll:true});return}
   if(b.id==="plus"){const n=limite;limite+=24;liste();$("liste").querySelectorAll(".carte h3 a")[n]?.focus({preventScroll:true});return}
-  if(d.vsite){Object.assign(F,ZERO,{site:d.vsite,vue:"tout",q:""});limite=24;garder();parLien=true;location.hash="bons-plans";return}
+  if(b.id==="usees"){const y=scrollY;F.heures=F.heures==="tout"?"":"tout";garder();preparer();route();scrollTo({top:y,behavior:"instant"});$("usees")?.focus({preventScroll:true});return}
+  if(d.vsite){Object.assign(F,ZERO,{site:d.vsite,vue:"tout",q:""});limite=24;garder();preparer();parLien=true;location.hash="bons-plans";return}
   if(d.per){periode=d.per;lignesH();return}
   if(d.pf){perF=d.pf;document.querySelectorAll("[data-pf]").forEach(x=>x.setAttribute("aria-pressed",x===b));courbe();return}
   if(b.id==="idplus"){$("idees").append($("idt").content);b.parentNode.remove();return}
