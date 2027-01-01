@@ -25,6 +25,7 @@ h1{font-size:clamp(40px,7vw,76px);line-height:1.05;font-weight:600;letter-spacin
 h2{font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
 h3{font-size:24px;line-height:1.17;font-weight:600;letter-spacing:-.005em}
 .petit{font-size:14px;line-height:1.43;letter-spacing:-.016em;color:var(--mut)}.or{color:var(--or)}
+.copies a{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 
 /* barre flottante */
 header{position:sticky;top:0;z-index:20;height:0;padding:0 10px}
@@ -217,6 +218,8 @@ function echelle(p,me){
 }
 const notes=a=>{const l=[...(a.raisons||[]).filter(t=>!/sous le prix de référence/.test(t)),...(a.doutes||[])];if(a.agent)l.push(a.agent.remarque);return l};
 const maj=t=>t?t[0].toUpperCase()+t.slice(1):"";
+// annonces semblables chez le même vendeur : une seule ligne, un lien vers chacune (voir veille/doublons.py)
+const copies=a=>a.copies?`<span class="petit copies">${a.repetee?`Même annonce publiée ${a.copies.length} fois`:`${a.copies.length} annonces au même prix`} : ${a.copies.map((c,i)=>`<a href="${lien(c.url)}" target="_blank" rel="noopener">${esc(c.detail||`annonce ${i+1}`)}</a>`).join(", ")}</span>`:"";
 function carte([p,a]){
   const po=parOptique(p,a),n=(p.annonces||[]).length,l=notes(a),muet=a.verdict==="muet",d=a.decote;
   const ligne=[po&&!muet?`${s(a.nb_optiques,p.type==="Zoom"?"zoom":"optique")}${a.nb_sur?"":" à vérifier"}, ${fmt(a.prix_eur)} au total`:"",a.heures?`${nbf(a.heures)}\u00a0h d'utilisation`:"",a.devise&&a.devise!=="EUR"?`${nbf(Math.round(a.prix))}\u00a0${esc(a.devise)}`:"",a.baisse>0?`avant ${fmt(a.avant)}`:""].filter(Boolean).join(" · ");
@@ -224,7 +227,7 @@ function carte([p,a]){
   <h3><a href="#fiche-${slug(p.nom)}">${esc(p.nom)}</a></h3><p class="t petit" title="${esc(a.titre)}">${esc(a.titre)}</p>
   ${l.length?`<p class="doute petit">${l.map(t=>`<span class="or">${esc(maj(t))}</span>`).join("<br>")}</p>`:""}
   <div class="bas">${d!=null&&a.ref?`<p class="rem"><b class="${d>=D.reglages.seuil_bon_plan?"or":""}">${pct(Math.abs(d))}</b> <span>${d>=0?"sous":"au-dessus de"} la référence de ${fmt(a.ref)}</span></p>`:""}
-  <p class="gros">${fmt(muet?a.prix_eur:a.eur_par_optique)}${muet?` <small>au total</small>`:po?` <small>par optique</small>`:""}</p><p class="petit">${maj(ligne)}</p>${change(a)}
+  <p class="gros">${fmt(muet?a.prix_eur:a.eur_par_optique)}${muet?` <small>au total</small>`:po?` <small>par optique</small>`:""}</p><p class="petit">${maj(ligne)}</p>${copies(a)}${change(a)}
   <div class="actes">${ext(lien(a.url),"Voir l'annonce")}<a class="go" href="#fiche-${slug(p.nom)}">${n>1?"Comparer":"Fiche produit"}</a></div></div></article>`;
 }
 
@@ -366,7 +369,7 @@ function tableauPeriodes(p){
 }
 function lignesF(p){
   const set=p.type==="Set",A=[...p.annonces].sort((a,b)=>TRIS[triF][1]([p,a],[p,b]));
-  return A.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a>${[...notes(a).map(maj),a.baisse>0?`Avant ${fmt(a.avant)}`:"",a.nouveau?"Nouvelle annonce":""].filter(Boolean).map(t=>`<br><span class="petit or">${esc(t)}</span>`).join("")}${changeLigne(a)?`<br><span class="petit">${changeLigne(a)}</span>`:""}</td><td>${badge(a)}</td><td>${vendeur(a)}</td>${set?`<td class="n" data-l="Optiques">${a.nb_optiques}${a.nb_sur?"":" ?"}</td>`:p.type==="Caméra"?`<td class="n" data-l="${a.heures?"Heures":""}">${a.heures?nbf(a.heures):""}</td>`:""}${set?`<td class="n" data-l="Total">${fmt(a.prix_eur)}</td>`:""}<td class="n cle">${fmt(a.eur_par_optique)}</td></tr>`).join("");
+  return A.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a>${[...notes(a).map(maj),a.baisse>0?`Avant ${fmt(a.avant)}`:"",a.nouveau?"Nouvelle annonce":""].filter(Boolean).map(t=>`<br><span class="petit or">${esc(t)}</span>`).join("")}${a.copies?"<br>"+copies(a):""}${changeLigne(a)?`<br><span class="petit">${changeLigne(a)}</span>`:""}</td><td>${badge(a)}</td><td>${vendeur(a)}</td>${set?`<td class="n" data-l="Optiques">${a.nb_optiques}${a.nb_sur?"":" ?"}</td>`:p.type==="Caméra"?`<td class="n" data-l="${a.heures?"Heures":""}">${a.heures?nbf(a.heures):""}</td>`:""}${set?`<td class="n" data-l="Total">${fmt(a.prix_eur)}</td>`:""}<td class="n cle">${fmt(a.eur_par_optique)}</td></tr>`).join("");
 }
 function fiche(id){
   const p=prod(id);if(!p)return tete("Produit introuvable.",`<a class="go" href="#produits">Voir les produits</a>`);
@@ -380,7 +383,7 @@ function fiche(id){
   ${lignesF(p)}</tbody></table></div><p class="petit" style="margin-top:16px">${set?"« ? » : nombre d'optiques déduit de la description. ":""}Le pourcentage compare l'annonce à la médiane des autres annonces des ${D.reglages.ref_jours} derniers jours.</p>`:""}
   ${uses(p).length?`<p class="petit" style="margin-top:16px">${F.heures==="tout"?`${s(uses(p).length,"caméra")} de ${nbf(hmax())}\u00a0h ou plus dans cette liste.`:`${s(uses(p).length,"caméra")} de ${nbf(hmax())}\u00a0h ou plus ${uses(p).length>1?"masquées":"masquée"}. Le prix de référence en tient compte.`} <button class="go sec0" id="usees">${F.heures==="tout"?"Masquer":"Afficher"}</button></p>`:""}
   ${rech.length?`<div class="actes" style="margin-top:18px"><b>Chercher aussi sur</b>${rech.map(([n,u])=>ext(lien(u),esc(n),"go")).join("")}</div>`:""}
-  ${(p.sans_nombre||[]).length?`<section class="sec"><h2>À part.</h2><p class="petit" style="margin:-8px 0 20px">Il manque une information dans ces annonces. Elles ne comptent pas dans la référence et ne peuvent pas être un bon plan.</p><div class="boite"><table class="pli"><tbody>${p.sans_nombre.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a><br><span class="petit">${esc(maj(a.raison||"nombre d'optiques non écrit"))}</span></td><td>${vendeur(a)}</td><td class="n cle">${fmt(a.prix_eur)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
+  ${(p.sans_nombre||[]).length?`<section class="sec"><h2>À part.</h2><p class="petit" style="margin:-8px 0 20px">Il manque une information dans ces annonces. Elles ne comptent pas dans la référence et ne peuvent pas être un bon plan.</p><div class="boite"><table class="pli"><tbody>${p.sans_nombre.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a><br><span class="petit">${esc(maj(a.raison||"nombre d'optiques non écrit"))}</span>${a.copies?"<br>"+copies(a):""}</td><td>${vendeur(a)}</td><td class="n cle">${fmt(a.prix_eur)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
   <section class="sec"><h2>Évolution du prix.</h2>${H.length>1?`<div style="margin-bottom:16px">${chips(Object.entries(PER),perF,"pf")}</div><div class="tuile"><div class="leg petit"><span><i style="--c:var(--l1)"></i>Référence</span><span><i style="--c:var(--l2)"></i>Meilleur prix du jour</span></div><div class="fig"><svg id="hist" data-id="${id}" role="img" aria-label="Courbe de la référence et du meilleur prix, détaillée dans le tableau des périodes"></svg></div></div>`:`<p class="petit">La courbe apparaîtra après quelques relevés.</p>`}
   ${p.periodes?`<div class="boite" style="margin-top:20px">${tableauPeriodes(p)}</div>`:""}
   <p class="petit" style="margin-top:16px">Recherche « ${esc(p.mots_cles)} »${p.exclure?`, sans « ${esc(p.exclure)} »`:""}${set?`, ${p.min_optiques} optiques minimum`:""}${p.actif?"":". Produit en pause"}.</p></section>`)}`;
