@@ -193,7 +193,7 @@ const corps=h=>`<div class="corps pad"><div class="wrap">${h}</div></div>`;
 const ext=(u,t,c="btn")=>`<a class="${c}" href="${u}" target="_blank" rel="noopener">${t}</a>`;
 
 // --- éléments communs ---
-const VU={"BON PLAN":["plan","Bon plan"],"bon prix":["","Bon prix"],"à vérifier":["","À vérifier"],"prix du marché":["","Prix du marché"],cher:["","Cher"],"pas de référence":["","Pas de référence"],muet:["","Nombre non écrit"]};
+const VU={"BON PLAN":["plan","Bon plan"],"bon prix":["","Bon prix"],"à vérifier":["","À vérifier"],"prix du marché":["","Prix du marché"],cher:["","Cher"],"pas de référence":["","Pas de référence"],muet:["","À part"]};
 const ecart=a=>a.decote==null?"":Math.abs(a.decote)<.005?"0\u00a0%":(a.decote>0?"−":"+")+pct(Math.abs(a.decote));
 function badge(a){const[c,t]=VU[a.verdict]||["",a.verdict];return`<span class="v ${c}">${a.decote==null?"":`<b>${ecart(a)}</b> `}${esc(t)}</span>`}
 const parOptique=(p,a)=>p.type==="Set"||a.nb_optiques>1;
@@ -225,7 +225,7 @@ const VUES={bons:["Bons plans",a=>estBon(a)],jour:["Alertes du jour",a=>a.alerte
 const TRIS={remise:["Remise",(x,y)=>(y[1].decote??-9)-(x[1].decote??-9)],optique:["Par optique",(x,y)=>(x[1].eur_par_optique??1e9)-(y[1].eur_par_optique??1e9)],total:["Prix total",(x,y)=>x[1].prix_eur-y[1].prix_eur],recent:["Récentes",(x,y)=>(y[1].premiere_vue||"").localeCompare(x[1].premiere_vue||"")||(y[1].decote??-9)-(x[1].decote??-9)]};
 let TOUT=[],BONS=[];
 function preparer(){
-  TOUT=D.produits.filter(p=>p.actif&&p.annonces).flatMap(p=>[...p.annonces.map(a=>[p,a]),...(p.sans_nombre||[]).map(a=>[p,{...a,verdict:"muet",doutes:["L'annonce ne dit pas combien d'optiques elle contient : pas de prix par optique."]}])]);
+  TOUT=D.produits.filter(p=>p.actif&&p.annonces).flatMap(p=>[...p.annonces.map(a=>[p,a]),...(p.sans_nombre||[]).map(a=>[p,{...a,verdict:"muet",doutes:[a.raison||"nombre d'optiques non écrit"]}])]);
   BONS=TOUT.filter(([,a])=>estBon(a)).sort(TRIS.remise[1]);
   if(!TRIS[F.tri])F.tri="remise";if(!(F.type in TYPES))F.type="Tous";if(F.site&&!D.sites.some(x=>x.nom===F.site))F.site="";
 }
@@ -285,7 +285,7 @@ reglages(){
   return tete("Réglages.","Les règles qui décident des bons plans.",`<div class="actes">${ext(gh("edit/main/config.py"),"Modifier")}${ext(gh("actions/workflows/veille.yml"),"Lancer un relevé","go")}${ext(gh("issues"),"Historique des alertes","go")}</div>`)
   +corps(`<div class="duo"><section class="tuile"><h3>Verdicts</h3><ul class="regle">
   <li><span class="or">Bon plan</span><span>Au moins ${pct(R.seuil_bon_plan)} sous la référence, sans aucun doute.</span></li><li><span>Bon prix</span><span>Au moins ${pct(R.seuil_bonne_affaire)} sous la référence.</span></li>
-  <li><span>À vérifier</span><span>Prix bas, mais un doute : plus de ${pct(R.seuil_suspect)} sous la référence, nombre ou version non écrits, moins de ${R.ref_min} annonces comparables, défaut signalé, caméra de plus de ${nbf(R.heures_max)} h.</span></li>
+  <li><span>À vérifier</span><span>Prix bas, mais un doute : plus de ${pct(R.seuil_suspect)} sous la référence, nombre ou version non écrits, description d’un autre modèle, moins de ${R.ref_min} annonces comparables, défaut signalé, caméra de plus de ${nbf(R.heures_max)} h.</span></li>
   <li><span>Référence</span><span>Médiane des annonces des ${R.ref_jours} derniers jours.</span></li><li><span>Baisse de prix</span><span>Alerte à partir de ${pct(R.seuil_baisse)}.</span></li><li><span>Optique seule</span><span>Alerte à ${pct(R.seuil_vs_seules)} sous le prix d'une optique vendue seule.</span></li></ul></section>
   <section class="tuile"><h3>Taux de change</h3><table><tbody>${Object.entries(R.taux).filter(([k])=>k!=="EUR").map(([k,v])=>`<tr><td>1 ${esc(k)}</td><td class="n cle">${String(v).replace(".",",")} €</td></tr>`).join("")}</tbody></table></section></div>
   <p class="petit" style="margin-top:20px">Les changements se font sur GitHub et s'appliquent au relevé suivant. « Lancer un relevé » : appuyez sur Run workflow, le site se met à jour en quelques minutes.</p>`);
@@ -306,7 +306,7 @@ function fiche(id){
   ${corps(`${A.length?`<h2 class="esp">Les annonces.</h2><div class="boite"><table class="pli"><thead><tr><th>Annonce</th><th>Verdict</th><th>Site</th>${set?`<th class="n">Optiques</th>`:p.type==="Caméra"?`<th class="n">Heures</th>`:""}${set?`<th class="n">Prix total</th>`:""}<th class="n">${set?"Par optique":"Prix"}</th></tr></thead><tbody>
   ${A.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a>${[...notes(a).map(maj),a.baisse>0?`Avant ${fmt(a.avant)}`:"",a.nouveau?"Nouvelle annonce":""].filter(Boolean).map(t=>`<br><span class="petit or">${esc(t)}</span>`).join("")}</td><td>${badge(a)}</td><td>${esc(a.site)}</td>${set?`<td class="n" data-l="Optiques">${a.nb_optiques}${a.nb_sur?"":" ?"}</td>`:p.type==="Caméra"?`<td class="n" data-l="${a.heures?"Heures":""}">${a.heures?nbf(a.heures):""}</td>`:""}${set?`<td class="n" data-l="Total">${fmt(a.prix_eur)}</td>`:""}<td class="n cle">${fmt(a.eur_par_optique)}</td></tr>`).join("")}</tbody></table></div><p class="petit" style="margin-top:16px">${set?"« ? » : nombre d'optiques déduit de la description. ":""}Le pourcentage compare l'annonce à la médiane des autres annonces des ${D.reglages.ref_jours} derniers jours.</p>`:""}
   ${rech.length?`<div class="actes" style="margin-top:18px"><b>Chercher aussi sur</b>${rech.map(([n,u])=>ext(lien(u),esc(n),"go")).join("")}</div>`:""}
-  ${(p.sans_nombre||[]).length?`<section class="sec"><h2>Nombre non écrit.</h2><p class="petit" style="margin:-8px 0 20px">Ces annonces ne disent pas combien d'optiques elles contiennent. Elles ne comptent pas dans la référence.</p><div class="boite"><table class="pli"><tbody>${p.sans_nombre.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a></td><td>${esc(a.site)}</td><td class="n cle">${fmt(a.prix_eur)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
+  ${(p.sans_nombre||[]).length?`<section class="sec"><h2>À part.</h2><p class="petit" style="margin:-8px 0 20px">Il manque une information dans ces annonces. Elles ne comptent pas dans la référence et ne peuvent pas être un bon plan.</p><div class="boite"><table class="pli"><tbody>${p.sans_nombre.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a><br><span class="petit">${esc(maj(a.raison||"nombre d'optiques non écrit"))}</span></td><td>${esc(a.site)}</td><td class="n cle">${fmt(a.prix_eur)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
   <section class="sec"><h2>Évolution du prix.</h2>${H.length>1?`<div style="margin-bottom:16px">${chips(Object.entries(PER),perF,"pf")}</div><div class="tuile"><div class="leg petit"><span><i style="--c:var(--l1)"></i>Référence</span><span><i style="--c:var(--l2)"></i>Meilleur prix du jour</span></div><div class="fig"><svg id="hist" data-id="${id}" role="img" aria-label="Courbe de la référence et du meilleur prix, détaillée dans le tableau des périodes"></svg></div></div>`:`<p class="petit">La courbe apparaîtra après quelques relevés.</p>`}
   ${p.periodes?`<div class="boite" style="margin-top:20px">${tableauPeriodes(p)}</div>`:""}
   <p class="petit" style="margin-top:16px">Recherche « ${esc(p.mots_cles)} »${p.exclure?`, sans « ${esc(p.exclure)} »`:""}${set?`, ${p.min_optiques} optiques minimum`:""}${p.actif?"":". Produit en pause"}.</p></section>`)}`;
@@ -338,16 +338,16 @@ function lignesH(){
 }
 // mêmes règles que normaliser() et correspond() dans veille/analyse.py (comparées par tests/test_site.py)
 const norm=t=>(t||"").normalize("NFKD").replace(/\p{M}/gu,"").toUpperCase().replace(/[‐‑‒–—―]/g,"-").replace(/[’‘]/g,"'").replace(/×/g,"X").replace(/М/g,"M")
-  .replace(/\bFLAIR\b/g,"FLARE").replace(/\bNO[NT][ -]?(?:SF|SPECIAL FLARE)\b/g," ").replace(/\bEZ[ -]?1 ?\/ ?(?:EZ[ -]?)?2\b/g,"EZ1 & EZ2").replace(/\bK[ -]35\b/g,"K35")
-  .replace(/\b(\d{1,2}),(\d) ?MM\b/g,"$1.$2MM").replace(/\b(TRIBE|BLACKWING)[ -]7\b/g,"$17").replace(/\s+/g," ").trim();
+  .replace(/\bFLAIR\b/g,"FLARE").replace(/\bNO[NT][ -]?(?:SF|SPECIAL FLARE)\b/g," ").replace(/\bEZ[ -]?1 ?\/ ?(?:EZ[ -]?)?2\b/g,"EZ1 & EZ2").replace(/\bK[ -]35\b/g,"K35").replace(/\bVENICE[ -]?(II?)(?![A-Z0-9])/g,(_,n)=>"VENICE "+n.length)
+  .replace(/\b(\d{1,2}),(\d) ?MM\b/g,"$1.$2MM").replace(/\b(TRIBE|BLACKWING)[ -]7\b/g,"$17").replace(/(?<=\d) ?\(BINARY\)/g," ").replace(/\s+/g," ").trim();
 const vari=t=>norm(t).split("|").map(g=>g.trim().split(/\s+/)).filter(g=>g[0]);
 const ech=m=>m.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&");
 function motif(mot,avant){
   const L=new RegExp("(?<=[A-Z])-(?=[A-Z0-9])","g"),C=new RegExp("(?<=[A-Z])(?=\\d)","g");
   let m=ech(mot.replace(/\*+$/,"")).replace(/(\d)-(?=\d)/g,"$1\\s*-\\s*").replace(L,"[\\s-]?").replace(C,"[\\s.-]?").replace(new RegExp("(?<![A-Z])MK(?=I)","g"),"MK[\\s.-]?"),fin;
-  if(avant)m=ech(avant)+"[\\s-]*"+m;
+  if(avant)m=ech(avant)+"[\\s-]?"+m;
   if(mot.endsWith("*"))fin="";
-  else if(/\d$/.test(mot))fin=(avant?"":"(?: ?MM|I|X|S)?")+"(?![A-Z0-9])(?![.,]\\d)(?!(?<= \\d) ?LENS(?:ES| SET))";
+  else if(/\d$/.test(mot))fin=(avant?"":"(?: ?MM|I|X|S)?")+"(?![A-Z0-9])(?![.,]\\d)(?! 0\\d\\d\\b)(?!(?<= \\d) ?LENS(?:ES| SET))";
   else if(mot.length===1)fin="(?![A-Z0-9])";
   else fin="(?:E?S)?(?:\\d{1,2}K?)?(?![A-Z0-9])";
   return new RegExp("(?<![A-Z0-9])(?<!\\d\\.)"+m+fin);
