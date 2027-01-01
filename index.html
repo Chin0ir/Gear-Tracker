@@ -65,6 +65,11 @@ input::placeholder{color:var(--mut);opacity:1}
 select{padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(-45deg,transparent 50%,var(--mut) 50%);background-size:5px 5px;background-position:right 20px top 20px,right 15px top 20px;background-repeat:no-repeat;cursor:pointer;text-overflow:ellipsis}
 .outils select{width:auto;flex:0 1 auto}
 .cpt{margin-bottom:18px}
+.bouton{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--card);white-space:nowrap}.bouton[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--lien)}.bouton b{min-width:22px;padding:0 6px;border-radius:11px;background:var(--bleu);color:#fff;font-size:13px;line-height:22px;font-weight:600;letter-spacing:0}.bouton b:empty{display:none}
+.filtres{margin:-12px 0 22px;padding:24px 28px}.filtres[hidden]{display:none}.champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 16px;margin:-8px 0 18px}.filtres input,.filtres select{background-color:var(--soft)}.filtres .actes{margin-top:16px}
+.entre{display:grid;grid-template-columns:1fr 1fr;gap:8px}input[type=number]{-moz-appearance:textfield}input::-webkit-inner-spin-button{appearance:none;margin:0}
+.etiqs{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center;margin:-8px 0 18px}.etiqs:empty{display:none}.etiq{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px 0 16px;border:0;border-radius:980px;background:light-dark(#e8e8ed,#2c2c2e);font-size:14px;letter-spacing:-.016em}.etiq .ic{width:13px;height:13px;color:var(--mut)}.sec0::after{display:none}.etiqs .go{min-height:36px;font-size:14px;margin-left:8px}
+.quand{font-weight:400;white-space:nowrap}.barre.esp{flex-wrap:wrap;margin-bottom:20px}.barre.esp select{width:auto}
 
 /* annonces */
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:20px}
@@ -119,7 +124,7 @@ dialog{border:0;border-radius:28px;padding:0;width:min(820px,calc(100vw - 24px))
 dialog form{padding:28px clamp(20px,4vw,40px) 32px}dialog .duo{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 28px}
 dialog input,dialog select{border:1px solid light-dark(#86868b,#6e6e73)}
 .barre{display:flex;gap:16px;align-items:center;justify-content:space-between}
-label.f{display:block;font-size:14px;font-weight:600;letter-spacing:-.016em;margin:16px 0 6px}label.f small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+label.f,span.f{display:block;font-size:14px;font-weight:600;letter-spacing:-.016em;margin:16px 0 6px}label.f small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
 .res{max-height:250px;overflow:auto;background:var(--soft);border-radius:12px;padding:10px 16px;margin-top:8px;font-size:14px;letter-spacing:-.016em}.res li{padding:4px 0}.res .x{color:var(--mut);text-decoration:line-through}.hint{color:var(--mut)}
 code.csv{display:block;padding:12px 16px;background:var(--soft);border-radius:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;overflow-wrap:anywhere;margin:6px 0 20px}
 .fermer{border:0;background:light-dark(#e8e8ed,#38383b);color:var(--mut);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -142,7 +147,7 @@ nav a{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-height
 nav a[aria-current]{background:none;color:var(--lien)}
 .accueil>.pad:not(.bandeau){min-height:330px;padding-bottom:28px}
 .corps{padding-top:44px;padding-bottom:56px}.page{padding-top:96px;padding-bottom:26px}.sec{margin-top:56px}
-.champ{flex-basis:100%}.outils select{flex:1 1 30%;padding-left:12px;padding-right:26px;background-position:right 15px top 20px,right 10px top 20px;font-size:16px}
+.champ{flex-basis:100%}.champs{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}.champs>:nth-last-child(-n+2){grid-column:1/-1}.filtres{padding:20px}.filtres select{padding-left:12px;padding-right:26px;background-position:right 15px top 20px,right 10px top 20px;font-size:16px}.barre.esp select{width:100%}.outils select{flex:1 1 40%;padding-left:12px;padding-right:26px;background-position:right 15px top 20px,right 10px top 20px;font-size:16px}
 .carte,.tuile{padding:24px}.boite{padding:4px 20px}.grille{gap:14px}
 .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}.regle li{grid-template-columns:minmax(0,1fr)}.fig{height:240px}
 }
@@ -165,10 +170,11 @@ nav a[aria-current]{background:none;color:var(--lien)}
 <script>
 {
 let D=null,TITRES=null,limite=24,fig=null,periode="30",filtreH="Tous",triH="nom",filtreP="Tous",perF="365";
-// filtres de la page Annonces, gardés d'une visite à l'autre (sauf la recherche)
-const F={vue:"bons",type:"Tous",site:"",tri:"remise",q:""};
-try{const s=JSON.parse(localStorage.getItem("veille-filtres")||"{}");for(const k of["type","site","tri"])if(typeof s[k]==="string")F[k]=s[k]}catch{}
-const garder=()=>{try{localStorage.setItem("veille-filtres",JSON.stringify({type:F.type,site:F.site,tri:F.tri}))}catch{}};
+// filtres de la page Annonces, gardés d'une visite à l'autre (sauf l'onglet et la recherche)
+const ZERO={type:"Tous",marque:"",site:"",date:"",rem:"",opt:"",heures:"",dev:"",baisse:"",pmin:"",pmax:"",omin:"",omax:""};
+const F={vue:"bons",tri:"remise",q:"",...ZERO};
+try{const s=JSON.parse(localStorage.getItem("veille-filtres")||"{}");for(const k of["tri",...Object.keys(ZERO)])if(typeof s[k]==="string")F[k]=s[k]}catch{}
+const garder=()=>{const{vue,q,...o}=F;try{localStorage.setItem("veille-filtres",JSON.stringify(o))}catch{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lien=u=>/^https?:\/\//.test(u||"")?esc(u):"#";
@@ -211,7 +217,7 @@ const maj=t=>t?t[0].toUpperCase()+t.slice(1):"";
 function carte([p,a]){
   const po=parOptique(p,a),n=(p.annonces||[]).length,l=notes(a),muet=a.verdict==="muet",d=a.decote;
   const ligne=[po&&!muet?`${s(a.nb_optiques,p.type==="Zoom"?"zoom":"optique")}${a.nb_sur?"":" à vérifier"}, ${fmt(a.prix_eur)} au total`:"",a.heures?`${nbf(a.heures)}\u00a0h d'utilisation`:"",a.devise&&a.devise!=="EUR"?`${nbf(Math.round(a.prix))}\u00a0${esc(a.devise)}`:"",a.baisse>0?`avant ${fmt(a.avant)}`:""].filter(Boolean).join(" · ");
-  return`<article class="carte"><div class="haut"><span>${esc(a.site)}</span>${a.nouveau?`<span class="or">Nouveau</span>`:""}</div>
+  return`<article class="carte"><div class="haut"><span>${esc(a.site)}</span>${a.nouveau?`<span class="or">Nouveau</span>`:a.premiere_vue?`<span class="quand" title="Première fois vue par la veille">${court(a.premiere_vue)}${a.premiere_vue===PREMIER?" ou avant":""}</span>`:""}</div>
   <h3><a href="#fiche-${slug(p.nom)}">${esc(p.nom)}</a></h3><p class="t petit" title="${esc(a.titre)}">${esc(a.titre)}</p>
   ${l.length?`<p class="doute petit">${l.map(t=>`<span class="or">${esc(maj(t))}</span>`).join("<br>")}</p>`:""}
   <div class="bas">${d!=null&&a.ref?`<p class="rem"><b class="${d>=D.reglages.seuil_bon_plan?"or":""}">${pct(Math.abs(d))}</b> <span>${d>=0?"sous":"au-dessus de"} la référence de ${fmt(a.ref)}</span></p>`:""}
@@ -222,22 +228,64 @@ function carte([p,a]){
 // --- page Annonces ---
 const estBon=a=>a.verdict==="BON PLAN"||(a.baisse||0)>=D.reglages.seuil_baisse&&a.verdict!=="à vérifier";
 const VUES={bons:["Bons plans",a=>estBon(a)],jour:["Alertes du jour",a=>a.alerte],prix:["Bons prix",a=>a.verdict==="bon prix"],doute:["À vérifier",a=>a.verdict==="à vérifier"||a.verdict==="muet"],tout:["Toutes",()=>true]};
-const TRIS={remise:["Remise",(x,y)=>(y[1].decote??-9)-(x[1].decote??-9)],optique:["Par optique",(x,y)=>(x[1].eur_par_optique??1e9)-(y[1].eur_par_optique??1e9)],total:["Prix total",(x,y)=>x[1].prix_eur-y[1].prix_eur],recent:["Récentes",(x,y)=>(y[1].premiere_vue||"").localeCompare(x[1].premiere_vue||"")||(y[1].decote??-9)-(x[1].decote??-9)]};
-let TOUT=[],BONS=[];
+// un tri et son inverse ; une valeur absente passe toujours à la fin
+const par=(v,sens,puis)=>(x,y)=>{const a=v(x),b=v(y);return a==null||b==null?(a==null)-(b==null):a<b?-sens:a>b?sens:puis?puis(x,y):0};
+const parRemise=par(x=>x[1].decote,-1);
+const TRIS={remise:["Remise décroissante",parRemise],remise2:["Remise croissante",par(x=>x[1].decote,1)],
+  total:["Prix croissant",par(x=>x[1].prix_eur,1)],total2:["Prix décroissant",par(x=>x[1].prix_eur,-1)],
+  optique:["Prix par optique croissant",par(x=>x[1].eur_par_optique,1)],optique2:["Prix par optique décroissant",par(x=>x[1].eur_par_optique,-1)],
+  recent:["Ajout le plus récent",par(x=>x[1].premiere_vue,-1,parRemise)],recent2:["Ajout le plus ancien",par(x=>x[1].premiere_vue,1,parRemise)]};
+const tris=()=>Object.entries(TRIS).map(([k,[t]])=>[k,t]);
+const ilYA=j=>{const t=new Date(D.date+"T12:00:00Z");t.setUTCDate(t.getUTCDate()-j);return t.toISOString().slice(0,10)};
+const nombre=t=>t===""?null:+t;
+// chaque filtre : ce qu'il garde, et le texte de son étiquette quand il est actif
+const FILTRES={
+  type:[v=>([p])=>p.type===TYPES[v],v=>v],marque:[v=>([p])=>p.marque===v,v=>v],site:[v=>([,a])=>a.site===v,v=>v],
+  date:[v=>{const d=ilYA(+v);return([,a])=>(a.premiere_vue||"")>=d},v=>v==="0"?"Ajoutées au dernier relevé":`Ajoutées depuis ${v} jours`],
+  rem:[v=>([,a])=>a.decote!=null&&Math.round(a.decote*100)>=+v,v=>`Remise de ${v}\u00a0% ou plus`],
+  opt:[v=>([p,a])=>p.type==="Set"&&a.nb_optiques>=+v,v=>`${v} optiques ou plus`],
+  heures:[v=>([p,a])=>p.type==="Caméra"&&a.heures>0&&a.heures<=+v,v=>`Caméra, ${nbf(+v)}\u00a0h au plus`],
+  dev:[v=>([,a])=>a.devise===v,v=>`Vendu en ${v}`],baisse:[()=>([,a])=>a.baisse>0,()=>"Prix en baisse"],
+  pmin:[v=>([,a])=>a.prix_eur>=+v,v=>`Prix dès ${fmt(+v)}`],pmax:[v=>([,a])=>a.prix_eur<=+v,v=>`Prix jusqu'à ${fmt(+v)}`],
+  omin:[v=>([,a])=>a.eur_par_optique!=null&&a.eur_par_optique>=+v,v=>`Par optique dès ${fmt(+v)}`],omax:[v=>([,a])=>a.eur_par_optique!=null&&a.eur_par_optique<=+v,v=>`Par optique jusqu'à ${fmt(+v)}`]};
+const actifs=()=>Object.keys(ZERO).filter(k=>F[k]!==ZERO[k]);
+const CHOIX={};
+function preparerChoix(){
+  const uniq=f=>[...new Set(TOUT.map(f).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr")).map(x=>[x,x]);
+  Object.assign(CHOIX,{type:["Type",Object.keys(TYPES).map(k=>[k,k])],marque:["Marque",[["","Toutes"],...uniq(([p])=>p.marque)]],site:["Site",[["","Tous"],...uniq(([,a])=>a.site)]],
+    date:["Date d'ajout",[["","Toutes"],["0","Dernier relevé"],["7","7 derniers jours"],["14","14 derniers jours"],["30","30 derniers jours"]]],
+    rem:["Remise minimum",[["","Toutes"],...[10,20,30,40,50].map(n=>[""+n,n+"\u00a0%"])]],opt:["Taille du set",[["","Toutes"],...[6,7,8,10,12].map(n=>[""+n,n+" optiques ou plus"])]],
+    heures:["Heures de la caméra",[["","Toutes"],...[1000,2000,3000,5000,8000].map(n=>[""+n,nbf(n)+"\u00a0h au plus"])]],dev:["Devise du vendeur",[["","Toutes"],...uniq(([,a])=>a.devise)]],
+    baisse:["Évolution du prix",[["","Toutes"],["1","En baisse"]]]});
+  for(const k in CHOIX)if(!CHOIX[k][1].some(([v])=>v===F[k]))F[k]=ZERO[k];
+  for(const k of["pmin","pmax","omin","omax"])if(!/^\d*$/.test(F[k]))F[k]="";
+}
+function panneau(){
+  const n=(k,t,u)=>`<input id="f-${k}" data-k="${k}" type="number" inputmode="numeric" min="0" step="100" placeholder="${t}" aria-label="${u} ${t==="Min"?"minimum":"maximum"}" value="${esc(F[k])}">`;
+  return`<div class="tuile filtres" id="panneau" hidden><div class="champs">${Object.entries(CHOIX).map(([k,[t,o]])=>`<div><label class="f" for="f-${k}">${t}</label>${choix("f-"+k,t,o,F[k]).replace("<select",`<select data-k="${k}"`)}</div>`).join("")}
+  <div><span class="f">Prix total, en euros</span><div class="entre">${n("pmin","Min","Prix total")}${n("pmax","Max","Prix total")}</div></div><div><span class="f">Prix par optique, en euros</span><div class="entre">${n("omin","Min","Prix par optique")}${n("omax","Max","Prix par optique")}</div></div></div>
+  <p class="petit">La date d'ajout est le jour où la veille a vu l'annonce pour la première fois. Elle tourne depuis le ${dt(debut())} : les annonces de ce jour-là peuvent être plus anciennes.</p>
+  <div class="actes"><button class="btn" id="ferme"></button><button class="go sec0" data-raz="1">Tout effacer</button></div></div>`;
+}
+const debut=()=>TOUT.map(([,a])=>a.premiere_vue).filter(Boolean).sort()[0];
+const court=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}).replace(/^1 /,"1er ");
+let TOUT=[],BONS=[],PREMIER="",triP="liste",triF="optique",ouvert=false;
 function preparer(){
   TOUT=D.produits.filter(p=>p.actif&&p.annonces).flatMap(p=>[...p.annonces.map(a=>[p,a]),...(p.sans_nombre||[]).map(a=>[p,{...a,verdict:"muet",doutes:[a.raison||"nombre d'optiques non écrit"]}])]);
   BONS=TOUT.filter(([,a])=>estBon(a)).sort(TRIS.remise[1]);
-  if(!TRIS[F.tri])F.tri="remise";if(!(F.type in TYPES))F.type="Tous";if(F.site&&!D.sites.some(x=>x.nom===F.site))F.site="";
+  PREMIER=debut();if(!TRIS[F.tri])F.tri="remise";preparerChoix();
 }
 function liste(){
-  const ok=cherche(F.q),t=TYPES[F.type],base=TOUT.filter(([p,a])=>(!t||p.type===t)&&(!F.site||a.site===F.site)&&(!F.q||ok(p.nom+" "+a.titre+" "+a.site)));
+  const ok=cherche(F.q),act=actifs(),tests=act.map(k=>FILTRES[k][0](F[k])),base=TOUT.filter(x=>tests.every(f=>f(x))&&(!F.q||ok(x[0].nom+" "+x[1].titre+" "+x[1].site)));
   const par={};for(const k in VUES)par[k]=base.filter(([,a])=>VUES[k][1](a));
   const L=par[F.vue].sort(TRIS[F.tri][1]);
   document.querySelectorAll("[data-vue]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.vue===F.vue);b.lastElementChild.textContent=nbf(par[b.dataset.vue].length)});
-  const filtre=F.q||t||F.site,R=D.reglages,aide={bons:`Au moins ${pct(R.seuil_bon_plan)} sous la référence sans aucun doute, ou en forte baisse.`,jour:"Les annonces signalées au dernier relevé.",prix:`Entre ${pct(R.seuil_bonne_affaire)} et ${pct(R.seuil_bon_plan)} sous la référence.`,doute:"Un doute empêche de trancher. La raison est écrite sur chaque annonce.",tout:"Toutes les annonces de vos produits, quel que soit le prix."}[F.vue];
+  $("nbf").textContent=act.length||"";$("ferme").textContent=`Voir ${s(L.length,"annonce")}`;
+  $("etiq").innerHTML=act.map(k=>`<button class="etiq" data-ote="${k}" aria-label="Retirer le filtre ${esc(FILTRES[k][1](F[k]))}">${esc(FILTRES[k][1](F[k]))}${ic("croix")}</button>`).join("")+(act.length>1?`<button class="go sec0" data-raz="1">Tout effacer</button>`:"");
+  const filtre=F.q||act.length,R=D.reglages,aide={bons:`Au moins ${pct(R.seuil_bon_plan)} sous la référence sans aucun doute, ou en forte baisse.`,jour:"Les annonces signalées au dernier relevé.",prix:`Entre ${pct(R.seuil_bonne_affaire)} et ${pct(R.seuil_bon_plan)} sous la référence.`,doute:"Un doute empêche de trancher. La raison est écrite sur chaque annonce.",tout:"Toutes les annonces de vos produits, quel que soit le prix."}[F.vue];
   $("cpt").textContent=aide+(filtre?` ${s(L.length,"résultat")}.`:"");
   $("liste").innerHTML=L.length?`<div class="grille">${L.slice(0,limite).map(carte).join("")}</div>${L.length>limite?`<div class="suite"><button class="btn gris" id="plus">Afficher plus d'annonces (${nbf(L.length-limite)})</button></div>`:""}`
-    :`<div class="vide"><h2>Aucune annonce.</h2><p>${filtre?(F.vue!=="tout"&&par.tout.length?`${s(par.tout.length,"annonce correspond","annonces correspondent")} à ces filtres dans « Toutes ».`:"Aucune annonce suivie ne correspond à ces filtres."):"Rien dans cette catégorie au dernier relevé."}</p><div class="actes">${F.vue!=="tout"&&par.tout.length?`<button class="btn" data-vue2="tout">Voir dans « Toutes »</button>`:""}${filtre?`<button class="go" id="raz">Effacer les filtres</button>`:""}</div></div>`;
+    :`<div class="vide"><h2>Aucune annonce.</h2><p>${filtre?(F.vue!=="tout"&&par.tout.length?`${s(par.tout.length,"annonce correspond","annonces correspondent")} à ces filtres dans « Toutes ».`:"Aucune annonce suivie ne correspond à ces filtres."):"Rien dans cette catégorie au dernier relevé."}</p><div class="actes">${F.vue!=="tout"&&par.tout.length?`<button class="btn" data-vue2="tout">Voir dans « Toutes »</button>`:""}${filtre?`<button class="go" data-raz="1">Effacer les filtres</button>`:""}</div></div>`;
 }
 const ligneExtra=(p,d)=>p.type==="Set"?(d.moy_optiques!=null?d.moy_optiques.toLocaleString("fr-FR"):"–"):p.type==="Caméra"?(d.moy_heures!=null?nbf(d.moy_heures)+"\u00a0h"+(d.nb_heures?` (${d.nb_heures})`:""):"–"):"";
 const evo=v=>v==null?"–":Math.abs(v)<.0005?`<span class="ev">0\u00a0%</span>`:`<span class="ev ${v<-.005?"bas":v>.005?"haut2":""}">${v>0?"+":"−"}${Math.abs(Math.round(v*1000)/10).toLocaleString("fr-FR")}\u00a0%</span>`;
@@ -253,14 +301,15 @@ const V={
   ${p?`<div class="bandeau pad"><div class="wrap"><p>${esc(p.nom)} à ${fmt(a.eur_par_optique)}${parOptique(p,a)?" par optique":""}, ${pct(a.decote||0)} sous la référence.</p>${ext(lien(a.url),"Voir")}</div></div>`:""}</div>
   ${corps(`<h2>Les annonces.</h2><div class="onglets" role="group" aria-label="Catégorie">${Object.entries(VUES).map(([k,[t]])=>`<button data-vue="${k}">${t}<span></span></button>`).join("")}</div>
   <div class="outils"><div class="champ">${ic("loupe")}<input id="qa" type="search" placeholder="Rechercher" aria-label="Rechercher une annonce" value="${esc(F.q)}"></div>
-  ${parType("ftype",F.type)}${choix("fsite","Site",[["","Sites"],...D.sites.filter(x=>x.nb).map(x=>[x.nom,x.nom])],F.site)}${choix("ftri","Trier par",Object.entries(TRIS).map(([k,[t]])=>[k,t]),F.tri)}</div>
+  <button class="bouton" id="bf" aria-expanded="${ouvert}" aria-controls="panneau">${ic("reglage")}Filtres<b id="nbf"></b></button>${choix("ftri","Trier par",tris(),F.tri)}</div>
+  ${panneau()}<div class="etiqs" id="etiq"></div>
   <p class="cpt petit" id="cpt" role="status"></p><div id="liste"></div>`)}`;
 },
 produits(){
   const n=D.produits.filter(p=>p.actif).length,off=D.produits.length-n,P=D.propositions||[];
   const idee=(r,i)=>{const e=r.annonces[0];return`<div class="tuile idee"><div><h3>${esc(r.nom)}</h3><p class="petit">Proche de ${esc(r.proche_de)}. ${s(r.annonces.length,"annonce")} en ligne, dont <a href="${lien(e.url)}" target="_blank" rel="noopener">${esc(e.titre)}</a> (${esc(e.site)}) à ${fmt(e.prix_eur)}${r.type==="Set"&&e.eur_par_optique?`, soit ${fmt(e.eur_par_optique)} par optique`:""}.</p></div><button class="go" data-prop="${i}">Ajouter cette recherche</button></div>`};
   return tete("Produits.",`${s(n,"produit suivi","produits suivis")}${off?`, ${off} en pause`:""}.`,`<div class="actes"><button class="btn" id="add">Ajouter un produit</button>${ext(gh("edit/main/produits.csv"),"Modifier la liste","go")}</div>`)
-  +corps(`<div class="outils"><div class="champ">${ic("loupe")}<input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher un produit"></div>${parType("ptype",filtreP)}</div>
+  +corps(`<div class="outils"><div class="champ">${ic("loupe")}<input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher un produit"></div>${parType("ptype",filtreP)}${choix("trip","Trier par",[["liste","Ordre de la liste"],["remise","Remise décroissante"],["remise2","Remise croissante"],["optique","Prix croissant"],["optique2","Prix décroissant"],["nb","Plus d'annonces"]],triP)}</div>
   <div class="boite"><table class="pli" id="tp"><thead><tr><th>Produit</th><th>Meilleure annonce</th><th class="n">Annonces</th><th class="n">Optique seule</th><th class="n">Référence</th><th class="n">Meilleur prix</th></tr></thead><tbody></tbody></table></div>
   <p class="petit" style="margin-top:16px">Prix par optique pour les sets. Pour mettre un produit en pause, passez sa colonne « actif » à non dans la liste.</p>
   ${P.length?`<section class="sec"><h2>Nouvelles pistes.</h2><p class="petit" style="margin:-8px 0 22px;max-width:46em">Des sets proches d'un produit suivi, mais rehoussés par une autre société. « Ajouter » copie la ligne et ouvre la liste sur GitHub : collez-la à la fin, puis « Commit changes ».</p>
@@ -295,16 +344,20 @@ function tableauPeriodes(p){
   return`<table class="pli"><thead><tr><th>Période</th><th class="n">Annonces</th><th class="n">Moyenne</th><th class="n">Min</th><th class="n">Max</th>${set?`<th class="n">Optiques par set</th>`:cam?`<th class="n">Heures</th>`:""}<th class="n">Évolution</th><th class="n">Médiane</th></tr></thead><tbody>
   ${Object.keys(PER).map(k=>{const d=P[k]||{};return`<tr><td class="pr"><b>${PER[k]}</b></td><td class="n" data-l="Annonces">${d.nb??0}</td><td class="n" data-l="Moy.">${fmt(d.moyenne)}</td><td class="n" data-l="Min">${fmt(d.min)}</td><td class="n" data-l="Max">${fmt(d.max)}</td>${set||cam?`<td class="n" data-l="${set?"Optiques par set":"Heures"}">${ligneExtra(p,d)}</td>`:""}<td class="n" data-l="Évol.">${evo(d.evolution)}</td><td class="n cle">${fmt(d.mediane)}</td></tr>`}).join("")}</tbody></table>`;
 }
+function lignesF(p){
+  const set=p.type==="Set",A=[...p.annonces].sort((a,b)=>TRIS[triF][1]([p,a],[p,b]));
+  return A.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a>${[...notes(a).map(maj),a.baisse>0?`Avant ${fmt(a.avant)}`:"",a.nouveau?"Nouvelle annonce":""].filter(Boolean).map(t=>`<br><span class="petit or">${esc(t)}</span>`).join("")}</td><td>${badge(a)}</td><td>${esc(a.site)}</td>${set?`<td class="n" data-l="Optiques">${a.nb_optiques}${a.nb_sur?"":" ?"}</td>`:p.type==="Caméra"?`<td class="n" data-l="${a.heures?"Heures":""}">${a.heures?nbf(a.heures):""}</td>`:""}${set?`<td class="n" data-l="Total">${fmt(a.prix_eur)}</td>`:""}<td class="n cle">${fmt(a.eur_par_optique)}</td></tr>`).join("");
+}
 function fiche(id){
   const p=prod(id);if(!p)return tete("Produit introuvable.",`<a class="go" href="#produits">Voir les produits</a>`);
-  const A=p.annonces||[],set=p.type==="Set",b=A[0],H=p.historique||[],rech=Object.entries(p.recherches||{}); // « recherches » : {nom du site: adresse}, absent si la veille ne le fournit pas
+  const A=p.annonces||[],set=p.type==="Set",b=A[0];if(!set&&triF.startsWith("total"))triF="optique";const H=p.historique||[],rech=Object.entries(p.recherches||{}); // « recherches » : {nom du site: adresse}, absent si la veille ne le fournit pas
   return`<div class="noir"><div class="pad fiche"><div class="wrap"><a class="go av" href="#produits" id="retour">Retour</a>
   <h1 tabindex="-1" style="margin-top:10px">${esc(p.nom)}</h1>
   ${b?`<div class="tete" style="margin-top:18px"><p class="lead" style="margin:0">À partir de <span style="color:var(--ink)">${fmt(b.eur_par_optique)}</span>${parOptique(p,b)?" par optique":""} chez ${esc(b.site)}.</p>${ext(lien(b.url),"Voir l'annonce")}</div>`:`<p class="lead">Aucune annonce en ligne aujourd'hui.</p>`}
   ${echelle(p,b)}
   <div class="chiffres"><div><b>${A.length}</b><span class="petit">${A.length>1?"annonces":"annonce"} en ligne</span></div><div><b>${fmt(p.reference)}</b><span class="petit">référence sur ${D.reglages.ref_jours} jours, ${s(p.nb_ref||0,"annonce")}</span></div><div><b>${fmt(p.moyenne)}</b><span class="petit">moyenne en ligne</span></div>${set?`<div><b>${fmt(p.mediane_seules)}</b><span class="petit">optique vendue seule, ${s(p.nb_seules||0,"annonce")}</span></div>`:""}</div></div></div></div>
-  ${corps(`${A.length?`<h2 class="esp">Les annonces.</h2><div class="boite"><table class="pli"><thead><tr><th>Annonce</th><th>Verdict</th><th>Site</th>${set?`<th class="n">Optiques</th>`:p.type==="Caméra"?`<th class="n">Heures</th>`:""}${set?`<th class="n">Prix total</th>`:""}<th class="n">${set?"Par optique":"Prix"}</th></tr></thead><tbody>
-  ${A.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a>${[...notes(a).map(maj),a.baisse>0?`Avant ${fmt(a.avant)}`:"",a.nouveau?"Nouvelle annonce":""].filter(Boolean).map(t=>`<br><span class="petit or">${esc(t)}</span>`).join("")}</td><td>${badge(a)}</td><td>${esc(a.site)}</td>${set?`<td class="n" data-l="Optiques">${a.nb_optiques}${a.nb_sur?"":" ?"}</td>`:p.type==="Caméra"?`<td class="n" data-l="${a.heures?"Heures":""}">${a.heures?nbf(a.heures):""}</td>`:""}${set?`<td class="n" data-l="Total">${fmt(a.prix_eur)}</td>`:""}<td class="n cle">${fmt(a.eur_par_optique)}</td></tr>`).join("")}</tbody></table></div><p class="petit" style="margin-top:16px">${set?"« ? » : nombre d'optiques déduit de la description. ":""}Le pourcentage compare l'annonce à la médiane des autres annonces des ${D.reglages.ref_jours} derniers jours.</p>`:""}
+  ${corps(`${A.length?`<div class="barre esp"><h2>Les annonces.</h2>${A.length>2?choix("trif","Trier par",tris().filter(([k])=>set||!k.startsWith("total")).map(([k,t])=>[k,set?t:t.replace(" par optique","")]),triF):""}</div><div class="boite"><table class="pli" id="tf" data-id="${id}"><thead><tr><th>Annonce</th><th>Verdict</th><th>Site</th>${set?`<th class="n">Optiques</th>`:p.type==="Caméra"?`<th class="n">Heures</th>`:""}${set?`<th class="n">Prix total</th>`:""}<th class="n">${set?"Par optique":"Prix"}</th></tr></thead><tbody>
+  ${lignesF(p)}</tbody></table></div><p class="petit" style="margin-top:16px">${set?"« ? » : nombre d'optiques déduit de la description. ":""}Le pourcentage compare l'annonce à la médiane des autres annonces des ${D.reglages.ref_jours} derniers jours.</p>`:""}
   ${rech.length?`<div class="actes" style="margin-top:18px"><b>Chercher aussi sur</b>${rech.map(([n,u])=>ext(lien(u),esc(n),"go")).join("")}</div>`:""}
   ${(p.sans_nombre||[]).length?`<section class="sec"><h2>À part.</h2><p class="petit" style="margin:-8px 0 20px">Il manque une information dans ces annonces. Elles ne comptent pas dans la référence et ne peuvent pas être un bon plan.</p><div class="boite"><table class="pli"><tbody>${p.sans_nombre.map(a=>`<tr><td class="pr"><a class="nom" href="${lien(a.url)}" target="_blank" rel="noopener">${esc(a.titre)}</a><br><span class="petit">${esc(maj(a.raison||"nombre d'optiques non écrit"))}</span></td><td>${esc(a.site)}</td><td class="n cle">${fmt(a.prix_eur)}</td></tr>`).join("")}</tbody></table></div></section>`:""}
   <section class="sec"><h2>Évolution du prix.</h2>${H.length>1?`<div style="margin-bottom:16px">${chips(Object.entries(PER),perF,"pf")}</div><div class="tuile"><div class="leg petit"><span><i style="--c:var(--l1)"></i>Référence</span><span><i style="--c:var(--l2)"></i>Meilleur prix du jour</span></div><div class="fig"><svg id="hist" data-id="${id}" role="img" aria-label="Courbe de la référence et du meilleur prix, détaillée dans le tableau des périodes"></svg></div></div>`:`<p class="petit">La courbe apparaîtra après quelques relevés.</p>`}
@@ -326,7 +379,7 @@ function courbe(ev){
 }
 function bulle(t,x,y){const e=$("tip");if(!t){e.classList.remove("on");return}e.textContent=t;const w=e.offsetWidth,h=e.offsetHeight;e.style.transform=`translate(${Math.max(8,Math.min(innerWidth-w-8,x-w/2))}px,${y-h-8<8?y+34:y-h-8}px)`;e.classList.add("on")}
 function lignes(){
-  const tb=document.querySelector("#tp tbody");if(!tb)return;const ok=cherche($("q").value),t=TYPES[filtreP],L=D.produits.filter(p=>(!t||p.type===t)&&ok(p.nom)).sort((a,b)=>b.actif-a.actif);
+  const tb=document.querySelector("#tp tbody");if(!tb)return;const ok=cherche($("q").value),t=TYPES[filtreP],L=D.produits.filter(p=>(!t||p.type===t)&&ok(p.nom)).sort((a,b)=>b.actif-a.actif||(triP==="liste"?0:triP==="nb"?(b.annonces||[]).length-(a.annonces||[]).length:TRIS[triP][1]([a,(a.annonces||[])[0]||{}],[b,(b.annonces||[])[0]||{}])));
   tb.innerHTML=L.map(p=>{const b=(p.annonces||[])[0];return`<tr class="cl${p.actif?"":" off"}" data-id="${slug(p.nom)}"><td class="pr"><a class="nom" href="#fiche-${slug(p.nom)}">${esc(p.nom)}</a></td><td>${p.actif?b?badge(b):"":"En pause"}</td><td class="n" data-l="Annonces">${p.actif?(p.annonces||[]).length:"–"}</td>${p.type==="Set"?`<td class="n" data-l="Optique seule">${fmt(p.mediane_seules)}</td>`:"<td></td>"}<td class="n" data-l="Référence">${fmt(p.reference)}</td><td class="n cle">${fmt(b&&b.eur_par_optique)}</td></tr>`}).join("")||`<tr><td class="pr" colspan="6">Aucun produit ne correspond.</td></tr>`;
 }
 function lignesH(){
@@ -387,7 +440,7 @@ function route(){
   const v=$("v");v.style.animation="none";void v.offsetWidth;v.style.animation="";
   const t=v.querySelector("h1").textContent;document.title=(h==="bons-plans"?"":t+" · ")+"Veille optiques";
   const onglet=f?"produits":h;document.querySelectorAll("#nav a").forEach(a=>a.getAttribute("href")==="#"+onglet?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
-  if(h==="bons-plans")liste();if(h==="produits")lignes();if(h==="historique")lignesH();
+  if(h==="bons-plans"){$("panneau").hidden=!ouvert;liste()}if(h==="produits")lignes();if(h==="historique")lignesH();
   if(f&&de&&!de.startsWith("fiche-"))$("retour")?.setAttribute("data-retour","1");
   fig?.disconnect();const g=$("hist");if(g){fig=new ResizeObserver(()=>courbe());fig.observe(g)}
   scrollTo(0,y);teinte();if(de!=null)v.querySelector("h1").focus({preventScroll:true});
@@ -399,9 +452,10 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button,a")||e.target,d=b.dataset||{};
   if(b.matches?.('a[href^="#"]')){if(d.retour){e.preventDefault();history.back();return}parLien=true;if(b.getAttribute("href")==="#"+(location.hash.slice(1)||"bons-plans")){parLien=false;scrollTo({top:0,behavior:"smooth"})}return}
   if(d.vue||d.vue2){F.vue=d.vue||d.vue2;refaire();return}
-  if(b.id==="raz"){Object.assign(F,{type:"Tous",site:"",q:""});$("qa").value="";$("ftype").value="Tous";$("fsite").value="";refaire();return}
+  if(b.id==="bf"||b.id==="ferme"){ouvert=!ouvert;$("panneau").hidden=!ouvert;$("bf").setAttribute("aria-expanded",ouvert);if(b.id==="ferme"){$("bf").focus({preventScroll:true});$("bf").scrollIntoView({block:"nearest"})}return}
+  if(d.raz||d.ote){if(d.raz)Object.assign(F,ZERO,{q:""});else F[d.ote]=ZERO[d.ote];document.querySelectorAll("[data-k]").forEach(x=>x.value=F[x.dataset.k]);$("qa").value=F.q;refaire();$("bf").focus({preventScroll:true});return}
   if(b.id==="plus"){const n=limite;limite+=24;liste();$("liste").querySelectorAll(".carte h3 a")[n]?.focus({preventScroll:true});return}
-  if(d.vsite){Object.assign(F,{site:d.vsite,vue:"tout",type:"Tous",q:""});limite=24;garder();parLien=true;location.hash="bons-plans";return}
+  if(d.vsite){Object.assign(F,ZERO,{site:d.vsite,vue:"tout",q:""});limite=24;garder();parLien=true;location.hash="bons-plans";return}
   if(d.per){periode=d.per;lignesH();return}
   if(d.pf){perF=d.pf;document.querySelectorAll("[data-pf]").forEach(x=>x.setAttribute("aria-pressed",x===b));courbe();return}
   if(b.id==="idplus"){$("idees").append($("idt").content);b.parentNode.remove();return}
@@ -411,7 +465,7 @@ document.addEventListener("click",e=>{
   if(d.prop){copier(D.propositions[+d.prop].ligne_csv);return}
   const tr=e.target.closest("tr.cl");if(tr&&!e.target.closest("a")){parLien=true;location.hash="fiche-"+tr.dataset.id}
 });
-document.addEventListener("input",e=>{const t=e.target;if(t.id==="q")lignes();if(t.id==="qa"){F.q=t.value;limite=24;liste()}if(t.id==="fsite"){F.site=t.value;refaire()}if(t.id==="ftri"){F.tri=t.value;refaire()}if(t.id==="ftype"){F.type=t.value;refaire()}if(t.id==="ptype"){filtreP=t.value;lignes()}if(t.id==="htype"){filtreH=t.value;lignesH()}if(t.id==="trih"){triH=t.value;lignesH()}
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="q")lignes();if(t.id==="qa"){F.q=t.value;limite=24;liste()}if(t.dataset.k){F[t.dataset.k]=t.value;refaire()}if(t.id==="trip"){triP=t.value;lignes()}if(t.id==="trif"){triF=t.value;const f=$("tf");f.tBodies[0].innerHTML=lignesF(prod(f.dataset.id))}if(t.id==="ftri"){F.tri=t.value;refaire()}if(t.id==="ptype"){filtreP=t.value;lignes()}if(t.id==="htype"){filtreH=t.value;lignesH()}if(t.id==="trih"){triH=t.value;lignesH()}
   if(t.closest("#f")){if(t.id==="ft")$("fn").disabled=t.value!=="Set";test()}});
 document.addEventListener("submit",e=>{e.preventDefault();const l=ligneCsv();$("dlg").close();copier(l)});
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|SELECT/.test(e.target.tagName)&&!$("dlg").open){const q=$("qa")||$("q");if(q){e.preventDefault();q.focus()}}});
