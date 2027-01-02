@@ -130,7 +130,7 @@ label.f,span.f{display:block;font-size:14px;font-weight:600;letter-spacing:-.016
 .res{max-height:250px;overflow:auto;background:var(--soft);border-radius:12px;padding:10px 16px;margin-top:8px;font-size:14px;letter-spacing:-.016em}.res li{padding:4px 0}.res .x{color:var(--mut);text-decoration:line-through}.hint{color:var(--mut)}
 code.csv{display:block;padding:12px 16px;background:var(--soft);border-radius:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;overflow-wrap:anywhere;margin:6px 0 20px}
 .fermer{border:0;background:light-dark(#e8e8ed,#38383b);color:var(--mut);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:50;background:rgb(50 50 53/.94);color:#f5f5f7;padding:12px 20px;border-radius:18px;max-width:92vw;font-size:14px;letter-spacing:-.016em;opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;width:max-content;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:50;background:rgb(50 50 53/.94);color:#f5f5f7;padding:12px 20px;border-radius:18px;max-width:92vw;font-size:14px;letter-spacing:-.016em;opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
 #v{min-height:80vh;animation:entre .35s ease-out}@keyframes entre{from{opacity:0}}
 
 @media(max-width:1000px){
@@ -153,19 +153,22 @@ nav a[aria-current]{background:none;color:var(--lien)}
 .carte,.tuile{padding:24px}.boite{padding:4px 20px}.grille{gap:14px}
 .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}.regle li{grid-template-columns:minmax(0,1fr)}.fig{height:240px}
 }
+#maj{display:none;place-items:center;flex:none;width:44px;height:44px;margin-right:-4px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink)}#maj .ic{width:21px;height:21px}#maj:active{background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.14))}#maj[aria-busy=true] .ic{animation:tourne .8s linear infinite}@keyframes tourne{to{transform:rotate(360deg)}}
+/* bouton d'actualisation : app web et appareils tactiles seulement, un ordinateur a déjà celui du navigateur */
+@media (display-mode:standalone),(pointer:coarse),(max-width:759px){#maj{display:grid}}@media(max-width:759px){#maj{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-etiquette" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8 8a1.6 1.6 0 0 1 0 2.3l-6.4 6.4a1.6 1.6 0 0 1-2.3 0z"/><circle cx="8.3" cy="8.3" r="1.2"/></symbol>
 <symbol id="i-liste" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></symbol>
 <symbol id="i-courbe" viewBox="0 0 24 24"><path d="M3.5 17l5.5-6 4 3.5 7.5-8.5"/></symbol>
-<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9S15 18 12 21c-3-3-3.5-6-3.5-9S9 6 12 3z"/></symbol>
+<symbol id="i-recharger" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4v5h-5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9S15 18 12 21c-3-3-3.5-6-3.5-9S9 6 12 3z"/></symbol>
 <symbol id="i-reglage" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
 <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
 <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </defs></svg>
 <header id="haut"><div><a class="marque" href="#bons-plans">Veille optiques</a>
-<nav id="nav" aria-label="Pages"><a href="#bons-plans"><svg class="ic" aria-hidden="true"><use href="#i-etiquette"/></svg>Annonces</a><a href="#produits"><svg class="ic" aria-hidden="true"><use href="#i-liste"/></svg>Produits</a><a href="#historique"><svg class="ic" aria-hidden="true"><use href="#i-courbe"/></svg>Historique</a><a href="#sites"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>Sites</a><a href="#reglages"><svg class="ic" aria-hidden="true"><use href="#i-reglage"/></svg>Réglages</a></nav></div></header>
+<nav id="nav" aria-label="Pages"><a href="#bons-plans"><svg class="ic" aria-hidden="true"><use href="#i-etiquette"/></svg>Annonces</a><a href="#produits"><svg class="ic" aria-hidden="true"><use href="#i-liste"/></svg>Produits</a><a href="#historique"><svg class="ic" aria-hidden="true"><use href="#i-courbe"/></svg>Historique</a><a href="#sites"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>Sites</a><a href="#reglages"><svg class="ic" aria-hidden="true"><use href="#i-reglage"/></svg>Réglages</a></nav><button id="maj" aria-label="Actualiser les annonces"><svg class="ic" aria-hidden="true"><use href="#i-recharger"/></svg></button></div></header>
 <main id="v"><div class="page pad"><div class="wrap"><h1>Chargement…</h1></div></div></main>
 <footer class="pad"><div class="wrap" id="pied"></div></footer>
 <dialog id="dlg" aria-labelledby="dt"></dialog><div id="tip" role="tooltip"></div><div class="toast" id="toast" role="status"></div>
@@ -471,6 +474,19 @@ function route(){
 }
 const charger=()=>{if(!TITRES)fetch("titres.json").then(r=>r.json()).then(j=>{TITRES=j;if($("fr"))test()}).catch(()=>{if($("fr"))$("fr").innerHTML=`<li>Les titres n'ont pas pu être chargés.</li>`})};
 function copier(l){navigator.clipboard.writeText(l).then(()=>toast("Ligne copiée. Collez-la à la fin de la liste, puis « Commit changes »."),()=>toast("Copie refusée par le navigateur. Ligne à copier : "+l));window.open(gh("edit/main/produits.csv"),"_blank","noopener")}
+// « genere » est l'heure du relevé, en temps universel
+const quand=()=>{const d=new Date(D.genere+"Z");return isNaN(d)?dt(D.date):`${d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"}).replace(/^1 /,"1er ")} à ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":","\u00a0h\u00a0")}`};
+// Un relevé publie les données et la page ensemble : s'il y en a un nouveau, on recharge les deux, sans la copie gardée par le téléphone
+async function actualiser(){
+  const b=$("maj");if(b.getAttribute("aria-busy")==="true")return;b.setAttribute("aria-busy","true");
+  try{
+    const[j]=await Promise.all([lireDonnees(),new Promise(r=>setTimeout(r,500))]);
+    if(!D||j.genere!==D.genere){await fetch(location.pathname,{cache:"reload",signal:AbortSignal.timeout(20000)});try{sessionStorage.setItem("veille-maj",F.vue)}catch{}location.reload();return}
+    toast(`Déjà à jour. Dernier relevé le ${quand()}.`);
+  }catch{toast("Actualisation impossible. Vérifiez votre connexion, puis réessayez.")}
+  b.removeAttribute("aria-busy");
+}
+const lireDonnees=()=>fetch("data.json",{cache:"no-store",signal:AbortSignal.timeout(20000)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 const refaire=()=>{limite=24;garder();preparer();liste()};
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,a")||e.target,d=b.dataset||{};
@@ -486,6 +502,7 @@ document.addEventListener("click",e=>{
   if(b.id==="idplus"){$("idees").append($("idt").content);b.parentNode.remove();return}
   if(b.id==="add"){formulaire();charger();return}
   if(b.id==="fa"||b.id==="dlg"){$("dlg").close();return}
+  if(b.id==="maj"){actualiser();return}
   if(b.id==="encore"){location.reload();return}
   if(d.prop){copier(D.propositions[+d.prop].ligne_csv);return}
   const tr=e.target.closest("tr.cl");if(tr&&!e.target.closest("a")){parLien=true;location.hash="fiche-"+tr.dataset.id}
@@ -500,8 +517,8 @@ document.addEventListener("pointermove",e=>{
 const pointe=e=>{const t=e.target.closest?.("[data-tip]");if(t){const b=t.getBoundingClientRect();bulle(t.dataset.tip,b.left+b.width/2,b.top)}};
 document.addEventListener("pointerover",pointe);document.addEventListener("focusin",e=>{if(e.target.matches(":focus-visible"))pointe(e)});document.addEventListener("focusout",()=>bulle());addEventListener("scroll",()=>{bulle();teinte()},{passive:true});
 history.scrollRestoration="manual";addEventListener("hashchange",route);
-fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-  D=j;preparer();const ko=D.sites.filter(x=>x.erreur).length;$("pied").textContent=`Relevé du ${dt(D.date)} : ${nbf(D.sites.reduce((t,x)=>t+(x.nb||0),0))} annonces sur ${s(D.sites.filter(x=>!x.coupe&&!x.erreur).length,"site")}${ko?`, ${ko} en erreur`:""}. Prix convertis en euros, hors transport et TVA.`;route();
+lireDonnees().then(j=>{
+  D=j;let vue;try{vue=sessionStorage.getItem("veille-maj");sessionStorage.removeItem("veille-maj")}catch{}if(VUES[vue])F.vue=vue;preparer();const ko=D.sites.filter(x=>x.erreur).length;$("pied").textContent=`Relevé du ${quand()} : ${nbf(D.sites.reduce((t,x)=>t+(x.nb||0),0))} annonces sur ${s(D.sites.filter(x=>!x.coupe&&!x.erreur).length,"site")}${ko?`, ${ko} en erreur`:""}. Prix convertis en euros, hors transport et TVA.`;route();if(vue)toast(`Annonces actualisées. Relevé du ${quand()}.`);
 }).catch(err=>{$("v").innerHTML=tete("Données indisponibles.",`Le dernier relevé n'a pas pu être lu (${esc(err.message)}). Vérifiez votre connexion, puis réessayez.`,`<button class="btn" id="encore">Réessayer</button>`)});
 }
 </script>
